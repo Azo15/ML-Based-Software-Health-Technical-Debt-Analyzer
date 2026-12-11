@@ -100,6 +100,18 @@ main {
   background: linear-gradient(135deg, #163627de, #0e2118d4);
   border-color: var(--line-strong);
 }
+.recent-repository {
+  color: #dff1e6;
+  border-color: #93cfa632;
+  background: #06160e66;
+}
+.recent-repository:hover {
+  border-color: #83efb0;
+  background: #75e6ac12;
+}
+.recent-repository-icon {
+  color: #83efb0;
+}
 .card:hover {
   border-color: #9fe5bc45;
 }
@@ -181,12 +193,45 @@ h1 span,
   background: #1b382a;
   border-color: #76bd9640;
 }
+.job-stage {
+  border-color: #9cddbd26;
+  background: #08181180;
+}
+.job-stage.is-active,
+.job-stage.is-done {
+  border-color: #7ee8ab91;
+  background: #1a4730a6;
+}
+.job-stage.is-failed {
+  border-color: #e8847780;
+  background: #411e224d;
+}
+.job-jump {
+  color: #83efb0;
+}
+.progress-detail {
+  color: #9ab3a5;
+}
 .nav-active,
 .history button.active,
 .history button:hover {
   background: #71d79912;
   border-color: #72c89a30;
 }
+.nav-link {
+  color: #a3bcb0;
+}
+.nav-link:hover {
+  color: #e2f3eb;
+  border-color: #72c89a20;
+}
+.nav-active .nav-glyph {
+  color: #83efb0;
+}
+.topbar-kicker {
+  color: #83efb0;
+}
+
 .compare-toggle {
   color: #b7d6c5;
   border-color: #80c29f47;
@@ -212,6 +257,7 @@ h1 span,
   background: #163d28;
   color: #94f5be;
   border: 1px solid #67d89947;
+
 }
 .history button {
   color: #d3e8dc;
@@ -304,6 +350,37 @@ input:focus,
   color: #a0f3bd;
   background: #193727;
   border-color: #78e5a2;
+}
+.results-hero {
+  border-color: #9cddbd36;
+  background:
+    radial-gradient(ellipse at 100% 0%, #75e6ac0b, transparent 58%),
+    linear-gradient(115deg, #1230218c, #081811c9);
+}
+.meta-chip {
+  border-color: #9cddbd30;
+  color: #a8c5b4;
+  background: #06160e70;
+}
+.report-warning {
+  border-left-color: #e4b45e;
+  color: #f4dfb2;
+  background: #e4b45e12;
+}
+.report-status {
+  border-color: #9cddbd38;
+  color: #a3bcb0;
+  background: #08181180;
+}
+.report-status-complete {
+  color: #8ceeb5;
+  border-color: #67d8994d;
+  background: #143624;
+}
+.report-status-partial {
+  color: #f4cd84;
+  border-color: #e4b45e55;
+  background: #3d2c1438;
 }
 .advanced,
 .journey,
@@ -563,6 +640,18 @@ progress {
 .detail-section ul,
 pre {
   color: #adcabb;
+}
+kbd {
+  color: #b7d6c5;
+  border-color: #9cddbd3b;
+  background: #06160e9c;
+}
+.keyboard-hint,
+.detail-position {
+  color: #9ab3a5;
+}
+.dialog-actions .icon-button:disabled {
+  color: #71887b;
 }
 footer {
   color: #a3bcb0;

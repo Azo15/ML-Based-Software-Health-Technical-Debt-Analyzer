@@ -73,7 +73,23 @@ yield { stage: "analyzing" }
         ></a
       >
       <div class="workspace-label">ÇALIŞMA ALANIN</div>
-      <a class="nav-active" href="#new-scan">◈ <span>Proje analizi</span></a>
+      <nav class="workspace-nav" aria-label="Çalışma alanı gezinme">
+        <a class="nav-active" href="#new-scan" data-workspace-target="new-scan" aria-current="page">
+          <span class="nav-glyph" aria-hidden="true">◈</span><span>Yeni analiz</span>
+        </a>
+        <a class="nav-link" href="#welcome" data-workspace-target="welcome">
+          <span class="nav-glyph" aria-hidden="true">⌁</span><span>Nasıl çalışır</span>
+        </a>
+        <a class="nav-link" href="#job-panel" data-workspace-target="job-panel" hidden>
+          <span class="nav-glyph" aria-hidden="true">◷</span><span>Canlı analiz</span>
+        </a>
+        <a class="nav-link" href="#results" data-workspace-target="results" hidden>
+          <span class="nav-glyph" aria-hidden="true">▤</span><span>Sonuç özeti</span>
+        </a>
+        <a class="nav-link" href="#files-section" data-workspace-target="files-section" hidden>
+          <span class="nav-glyph" aria-hidden="true">⌘</span><span>Dosya inceleme</span>
+        </a>
+      </nav>
       <div class="history-heading">
         <span>SON ANALİZLER</span>
         <div class="history-actions">
@@ -123,7 +139,10 @@ yield { stage: "analyzing" }
     </aside>
     <main>
       <header class="topbar">
-        <span>Çalışma alanı <span class="crumb">/</span> Proje analizi</span>
+        <div class="topbar-context">
+          <span class="topbar-kicker">LOCAL WORKSPACE</span>
+          <span>Çalışma alanı <span class="crumb">/</span> <strong id="workspace-context">Yeni analiz</strong></span>
+        </div>
         <div class="topbar-actions">
           <button
             id="motion-toggle"
@@ -164,11 +183,11 @@ yield { stage: "analyzing" }
         <div class="section-heading">
           <div>
             <h2 id="scan-title">Yeni proje analizi</h2>
-            <p>Bilgisayarındaki bir Python Git deposuyla başla.</p>
+            <p id="scan-description">Bilgisayarındaki bir Python Git deposuyla başla.</p>
           </div>
           <span class="step-badge">01 / ANALİZ</span>
         </div>
-        <form id="scan-form">
+        <form id="scan-form" aria-describedby="scan-description">
           <label for="repo">Proje klasörü</label>
           <div class="input-row">
             <input
@@ -183,6 +202,13 @@ yield { stage: "analyzing" }
             </button>
           </div>
           <p class="hint">Git deposunun ana klasörünün tam yolunu yapıştır.</p>
+          <section id="recent-repositories" class="recent-repositories" aria-labelledby="recent-repositories-title" hidden>
+            <div class="recent-heading">
+              <h3 id="recent-repositories-title">Son projeler</h3>
+              <span>YENİDEN ANALİZ ET</span>
+            </div>
+            <div id="recent-repository-list" class="recent-repository-list"></div>
+          </section>
           <details class="advanced">
             <summary>Analiz seçenekleri</summary>
             <div class="options">
@@ -217,23 +243,30 @@ yield { stage: "analyzing" }
         <p id="form-error" class="error" role="alert" hidden></p>
       </section>
       <section id="job-panel" class="card job-panel" hidden aria-live="polite" data-scroll-reveal>
-        <div class="job-line">
-          <h2 id="job-title">Analiz hazırlanıyor</h2>
-          <span id="job-state" class="pill"></span>
+        <div class="job-panel-heading">
+          <div class="job-line">
+            <div>
+              <div class="eyebrow">CANLI ANALİZ AKIŞI</div>
+              <h2 id="job-title">Analiz hazırlanıyor</h2>
+            </div>
+            <span id="job-state" class="pill"></span>
+          </div>
+          <a class="job-jump" href="#results" data-workspace-target="results" hidden>Son rapora git <span aria-hidden="true">↘</span></a>
         </div>
         <p id="job-description"></p>
-        <div id="job-stages" class="job-stages" aria-label="Analiz aşamaları">
-          <span class="job-stage" data-stage="validating">Doğrulama</span>
-          <span class="job-stage" data-stage="mining">Geçmiş</span>
-          <span class="job-stage" data-stage="historical_metrics">Tarihsel metrik</span>
-          <span class="job-stage" data-stage="training">Model</span>
-          <span class="job-stage" data-stage="current_files">Dosyalar</span>
-          <span class="job-stage" data-stage="completed">Tamamlandı</span>
+        <ol id="job-stages" class="job-stages" aria-label="Analiz aşamaları">
+          <li class="job-stage" data-stage="validating"><span>01</span><strong>Depo kontrolü</strong></li>
+          <li class="job-stage" data-stage="mining"><span>02</span><strong>Git geçmişi</strong></li>
+          <li class="job-stage" data-stage="historical_metrics"><span>03</span><strong>Tarihsel ölçüm</strong></li>
+          <li class="job-stage" data-stage="training"><span>04</span><strong>Model değerlendirme</strong></li>
+          <li class="job-stage" data-stage="current_files"><span>05</span><strong>Dosya inceleme</strong></li>
+                  <li class="job-stage" data-stage="completed"><span>06</span><strong>Tamamlandı</strong></li>
+        </ol>
+        <div class="progress-footer">
+          <progress id="job-progress" aria-label="Geçerli analiz adımının ilerlemesi"></progress>
+          <span id="progress-detail" class="progress-detail">İlerleme bilgisi bekleniyor</span>
         </div>
-        <progress
-          id="job-progress"
-          aria-label="Geçerli analiz adımının ilerlemesi"
-        ></progress>
+
       </section>
       <section id="welcome" class="welcome" data-scroll-reveal>
         <div class="welcome-heading">
@@ -295,27 +328,35 @@ yield { stage: "analyzing" }
         </div>
       </section>
       <section id="results" hidden>
-        <div class="results-heading">
-          <div>
+        <div class="results-heading results-hero">
+          <div class="results-identity">
             <div class="eyebrow">ANALİZ SONUCU</div>
             <h2 id="project-name"></h2>
             <p id="scan-info" class="muted"></p>
-            <div id="scan-meta" class="scan-meta" aria-label="Tarama özeti"></div>
+            <div id="scan-meta" class="scan-meta" aria-label="Analiz meta verisi"></div>
+
           </div>
-          <div class="downloads">
+          <div class="results-actions">
+            <span id="report-status" class="report-status">Rapor durumu</span>
+            <div class="downloads">
             <a id="json-download" class="secondary">JSON indir ↓</a
             ><a id="csv-download" class="secondary">CSV indir ↓</a>
+            </div>
           </div>
         </div>
+        <div id="report-warnings" class="report-warnings" aria-live="polite" hidden></div>
+        <div class="stats">
+
         <div id="scan-warnings" class="warnings-list" hidden aria-live="polite"></div>
-        <div class="stats" data-scroll-reveal>
           <div class="card stat">
             <span>İncelenen dosya</span><strong id="file-count">0</strong
             ><small id="file-count-detail">Mevcut Python dosyaları</small>
           </div>
           <div class="card stat">
             <span>Bakım bulgusu</span><strong id="finding-count">0</strong
-            ><small id="finding-files-detail">Gözden geçirilecek noktalar</small>
+            ><small id="finding-count-detail">Gözden geçirilecek noktalar</small>
+
+            <small id="finding-files-detail">Gözden geçirilecek noktalar</small>
           </div>
           <div class="card stat">
             <span>Atlanan dosya</span><strong id="skip-count">0</strong
@@ -328,6 +369,7 @@ yield { stage: "analyzing" }
         </div>
         <div id="model-notice" class="notice"></div>
         <section id="files-section" class="card files-card" data-scroll-reveal>
+
           <div class="section-heading">
             <div>
               <h2>Dosyalara yakından bak</h2>
@@ -383,17 +425,17 @@ yield { stage: "analyzing" }
                 <option value="original">Rapor sırası</option>
                 <option value="findings">Bulgu sayısı</option>
                 <option value="complexity">En yüksek karmaşıklık</option>
+
                 <option value="loc">Kod satırı (LOC)</option>
                 <option value="risk">Deneysel risk sırası</option>
                 <option value="name">Dosya adı</option>
               </select></label
             >
-            <button id="clear-filters" class="clear-filters" type="button" hidden>
-              Filtreyi sıfırla
-            </button>
+            <span id="keyboard-hint" class="keyboard-hint"><kbd>J</kbd><kbd>K</kbd> incele · <kbd>Enter</kbd> aç · pencerede <kbd>↑</kbd><kbd>↓</kbd></span>
+            <button id="clear-filters" class="clear-filters" type="button" hidden>Filtreyi sıfırla</button>
             <span id="visible-count" role="status" aria-live="polite"></span>
           </div>
-          <div id="list-view" class="table-wrap">
+          <div id="list-view" class="table-wrap" aria-describedby="keyboard-hint">
             <table>
               <thead>
                 <tr>
@@ -533,17 +575,16 @@ yield { stage: "analyzing" }
         <span>Yazılım sağlığı ve teknik borç analizi · Yerel önizleme</span>
       </footer>
     </main>
-    <dialog id="file-dialog" aria-labelledby="detail-path">
+    <dialog id="file-dialog" aria-labelledby="detail-path" aria-keyshortcuts="J K ArrowUp ArrowDown">
       <div class="dialog-top">
         <span class="eyebrow">DOSYA İNCELEMESİ</span
-        ><button
-          id="close-dialog"
-          type="button"
-          class="icon-button"
-          aria-label="Ayrıntıları kapat"
-        >
-          ✕
-        </button>
+        ><div class="dialog-actions">
+          <span id="detail-position" class="detail-position"></span>
+          <button id="detail-prev" class="icon-button" type="button" aria-label="Önceki dosya">↑</button>
+          <button id="detail-next" class="icon-button" type="button" aria-label="Sonraki dosya">↓</button>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="Ayrıntıları kapat">✕</button>
+        </div>
+
       </div>
       <h2 id="detail-path"></h2>
       <div id="detail-metrics" class="detail-metrics-grid" aria-label="Dosya metrikleri"></div>
