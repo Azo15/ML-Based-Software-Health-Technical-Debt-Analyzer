@@ -38,7 +38,8 @@ const errors = {
 let currentId = null,
   viewVersion = 0,
   pollTimer = null,
-  files = [];
+  files = [],
+  lastJobs = [];
 function setWorkspaceView(view) {
   const labels = {
     "new-scan": "Yeni analiz",
@@ -98,6 +99,7 @@ function showError(error) {
   $("form-error").hidden = false;
 }
 function renderHistory(jobs) {
+  lastJobs = jobs;
   $("history").replaceChildren();
   if (!jobs.length) {
     const p = document.createElement("p");
@@ -115,6 +117,47 @@ function renderHistory(jobs) {
     button.append(name, detail);
     button.addEventListener("click", () => selectJob(job.id));
     $("history").append(button);
+  }
+  renderRecentRepositories(jobs);
+}
+function renderRecentRepositories(jobs) {
+  const container = $("recent-repositories");
+  const list = $("recent-repository-list");
+  const seen = new Set();
+  const repositories = [];
+  for (const job of jobs) {
+    const path = job.payload?.repo_path;
+    if (!path) continue;
+    const key = path.replace(/[\\/]+$/, "").replace(/\\/g, "/").toLocaleLowerCase("en-US");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    repositories.push({ job, path });
+    if (repositories.length === 3) break;
+  }
+  list.replaceChildren();
+  container.hidden = repositories.length === 0;
+  for (const { job, path } of repositories) {
+    const button = document.createElement("button");
+    button.className = "recent-repository";
+    button.type = "button";
+    button.setAttribute("aria-label", `${projectName(path)} projesini yeniden analiz için seç`);
+    button.title = path;
+    const name = document.createElement("strong");
+    name.textContent = projectName(path);
+    const details = document.createElement("span");
+    details.textContent = `${states[job.state] || job.state} · ${new Date(job.created).toLocaleDateString("tr-TR")}`;
+    const icon = document.createElement("span");
+    icon.className = "recent-repository-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "↗";
+    button.append(name, details, icon);
+    button.addEventListener("click", () => {
+      $("repo").value = path;
+      $("repo").focus();
+      $("repo").scrollIntoView({ behavior: "smooth", block: "center" });
+      text("workspace-context", `${projectName(path)} · hazır`);
+    });
+    list.append(button);
   }
 }
 async function refreshHistory() {

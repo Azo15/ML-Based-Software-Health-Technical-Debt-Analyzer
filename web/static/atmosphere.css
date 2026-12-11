@@ -92,6 +92,18 @@ main {
 .scan-card {
   background: linear-gradient(120deg, #183a2ad6, #10241bbd);
 }
+.recent-repository {
+  color: #dff1e6;
+  border-color: #93cfa632;
+  background: #06160e66;
+}
+.recent-repository:hover {
+  border-color: #83efb0;
+  background: #75e6ac12;
+}
+.recent-repository-icon {
+  color: #83efb0;
+}
 .card:hover {
   border-color: #9fe5bc4d;
 }

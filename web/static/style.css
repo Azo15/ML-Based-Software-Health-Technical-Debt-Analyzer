@@ -518,6 +518,67 @@ input:focus {
   color: var(--muted);
   margin-top: 9px;
 }
+.recent-repositories {
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+.recent-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.recent-heading h3 {
+  font-size: 12px;
+}
+.recent-heading > span {
+  color: var(--muted);
+  font: 9px Consolas, monospace;
+  letter-spacing: 1px;
+}
+.recent-repository-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.recent-repository {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 34px 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+.recent-repository strong,
+.recent-repository > span:not(.recent-repository-icon) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-repository strong {
+  font-size: 12px;
+}
+.recent-repository > span:not(.recent-repository-icon) {
+  color: var(--muted);
+  font-size: 10px;
+}
+.recent-repository-icon {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  color: var(--accent);
+  transform: translateY(-50%);
+}
+.recent-repository:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
 .advanced {
   border-top: 1px solid #e9e6df;
   margin-top: 21px;
