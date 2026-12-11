@@ -6,6 +6,7 @@
     <title>CodeScope · Yazılım Sağlığı</title>
     <link rel="stylesheet" href="/assets/style.css" />
     <link rel="stylesheet" href="/assets/atmosphere.css" />
+    <link rel="stylesheet" href="/assets/scroll-story.css" />
     <script src="/assets/app.js" defer></script>
     <script src="/assets/atmosphere.js" defer></script>
   </head>
@@ -90,14 +91,43 @@ yield { stage: "analyzing" }
         </a>
       </nav>
       <div class="history-heading">
-        <span>SON ANALİZLER</span
-        ><button
-          id="refresh"
-          class="icon-button"
-          aria-label="Analiz geçmişini yenile"
-        >
-          ↻
-        </button>
+        <span>SON ANALİZLER</span>
+        <div class="history-actions">
+          <button
+            id="compare-mode-btn"
+            class="compare-toggle"
+            type="button"
+            aria-pressed="false"
+          >
+            Karşılaştır
+          </button>
+          <button
+            id="refresh"
+            type="button"
+            class="icon-button"
+            aria-label="Analiz geçmişini yenile"
+          >
+            ↻
+          </button>
+        </div>
+      </div>
+      <div id="compare-bar" class="compare-bar" hidden aria-live="polite">
+        <p id="compare-hint" class="compare-hint">
+          Aynı depodan 2 tamamlanmış analiz seç.
+        </p>
+        <div class="compare-bar-actions">
+          <button
+            id="run-compare"
+            class="primary compare-go"
+            type="button"
+            disabled
+          >
+            Karşılaştır (0/2)
+          </button>
+          <button id="clear-compare" class="clear-filters" type="button">
+            İptal
+          </button>
+        </div>
       </div>
       <div id="history" class="history">
         <p class="muted">Geçmiş yükleniyor…</p>
@@ -124,6 +154,12 @@ yield { stage: "analyzing" }
           ><span class="pill">PYTHON · YEREL</span>
         </div>
       </header>
+      <nav
+        id="scroll-flow-nav"
+        class="scroll-flow-nav"
+        aria-label="Sayfa bölümleri"
+        hidden
+      ></nav>
       <section class="intro">
         <div class="intro-copy">
           <div class="eyebrow">YAZILIM SAĞLIĞI / ANALİZ STÜDYOSU</div>
@@ -137,31 +173,12 @@ yield { stage: "analyzing" }
             ><span>Açıklanabilir bulgular</span>
           </div>
         </div>
-        <div class="signal-art" aria-hidden="true">
-          <div class="signal-caption">ANALİZ AKIŞI <span>01 — 03</span></div>
-          <div class="signal-row">
-            <span class="signal-number">01</span
-            ><span class="signal-code">commit → snapshot</span
-            ><span class="signal-point"></span>
-          </div>
-          <div class="signal-connector"></div>
-          <div class="signal-row">
-            <span class="signal-number">02</span
-            ><span class="signal-code">complexity · churn</span
-            ><span class="signal-point"></span>
-          </div>
-          <div class="signal-connector"></div>
-          <div class="signal-row signal-final">
-            <span class="signal-number">03</span
-            ><span class="signal-code">bulgu → karar</span><span>↗</span>
-          </div>
-          <div class="signal-bottom">KAYNAKTAN İÇGÖRÜYE<span>＋</span></div>
-        </div>
       </section>
       <section
         id="new-scan"
         class="card scan-card"
         aria-labelledby="scan-title"
+        data-scroll-reveal
       >
         <div class="section-heading">
           <div>
@@ -225,7 +242,7 @@ yield { stage: "analyzing" }
         </form>
         <p id="form-error" class="error" role="alert" hidden></p>
       </section>
-      <section id="job-panel" class="card job-panel" hidden aria-live="polite">
+      <section id="job-panel" class="card job-panel" hidden aria-live="polite" data-scroll-reveal>
         <div class="job-panel-heading">
           <div class="job-line">
             <div>
@@ -243,33 +260,71 @@ yield { stage: "analyzing" }
           <li class="job-stage" data-stage="historical_metrics"><span>03</span><strong>Tarihsel ölçüm</strong></li>
           <li class="job-stage" data-stage="training"><span>04</span><strong>Model değerlendirme</strong></li>
           <li class="job-stage" data-stage="current_files"><span>05</span><strong>Dosya inceleme</strong></li>
+                  <li class="job-stage" data-stage="completed"><span>06</span><strong>Tamamlandı</strong></li>
         </ol>
         <div class="progress-footer">
           <progress id="job-progress" aria-label="Geçerli analiz adımının ilerlemesi"></progress>
           <span id="progress-detail" class="progress-detail">İlerleme bilgisi bekleniyor</span>
         </div>
+
       </section>
-      <section id="welcome" class="welcome">
+      <section id="welcome" class="welcome" data-scroll-reveal>
         <div class="welcome-heading">
           <span class="eyebrow">NASIL ÇALIŞIR?</span>
-          <h2>Üç adımda daha net bir bakış.</h2>
+          <h2>Kaydırdıkça kodun sinyalleri birleşir.</h2>
+          <p>Üç kısa adımda Git geçmişinden bakım kararına ilerle.</p>
         </div>
-        <div class="journey">
-          <article>
+        <div class="analysis-story">
+          <div class="story-console" aria-hidden="true">
+            <div class="signal-art">
+              <div class="signal-caption">
+                ANALİZ AKIŞI <span id="story-step-label">01 — KEŞFET</span>
+              </div>
+              <div class="signal-row is-story-current" data-story-row="0">
+                <span class="signal-number">01</span
+                ><span class="signal-code">commit → snapshot</span
+                ><span class="signal-point"></span>
+              </div>
+              <div class="signal-connector" data-story-connector="0"></div>
+              <div class="signal-row" data-story-row="1">
+                <span class="signal-number">02</span
+                ><span class="signal-code">complexity · churn</span
+                ><span class="signal-point"></span>
+              </div>
+              <div class="signal-connector" data-story-connector="1"></div>
+              <div class="signal-row signal-final" data-story-row="2">
+                <span class="signal-number">03</span
+                ><span class="signal-code">bulgu → karar</span><span>↗</span>
+              </div>
+              <div class="signal-bottom">
+                KAYNAKTAN İÇGÖRÜYE<span>＋</span>
+              </div>
+              <div class="story-progress" aria-hidden="true">
+                <span id="story-progress-fill"></span>
+              </div>
+            </div>
+            <p class="story-scroll-hint">Kaydır ve akışın değişimini izle <span aria-hidden="true">↓</span></p>
+          </div>
+          <div class="journey story-steps">
+            <article class="story-step is-story-active" data-story-step="0" data-scroll-reveal>
             <span>01 / KEŞFET</span>
             <h3>Geçmişi oku.</h3>
             <p>Commit geçmişi ve mevcut Python dosyaları birlikte incelenir.</p>
-          </article>
-          <article>
+            <div class="story-step-index" aria-hidden="true">01</div>
+            </article>
+            <article class="story-step" data-story-step="1" data-scroll-reveal>
             <span>02 / ANLA</span>
             <h3>Önceliğini belirle.</h3>
             <p>Karmaşıklık ve bakım bulgularını dosya düzeyinde değerlendir.</p>
-          </article>
-          <article>
+            <div class="story-step-index" aria-hidden="true">02</div>
+            </article>
+            <article class="story-step" data-story-step="2" data-scroll-reveal>
             <span>03 / PAYLAŞ</span>
             <h3>Kararını destekle.</h3>
             <p>Ölçümleri ve önerileri JSON ya da CSV olarak dışa aktar.</p>
-          </article>
+            <div class="story-step-index" aria-hidden="true">03</div>
+            </article>
+          </div>
         </div>
       </section>
       <section id="results" hidden>
@@ -279,6 +334,7 @@ yield { stage: "analyzing" }
             <h2 id="project-name"></h2>
             <p id="scan-info" class="muted"></p>
             <div id="scan-meta" class="scan-meta" aria-label="Analiz meta verisi"></div>
+
           </div>
           <div class="results-actions">
             <span id="report-status" class="report-status">Rapor durumu</span>
@@ -290,6 +346,8 @@ yield { stage: "analyzing" }
         </div>
         <div id="report-warnings" class="report-warnings" aria-live="polite" hidden></div>
         <div class="stats">
+
+        <div id="scan-warnings" class="warnings-list" hidden aria-live="polite"></div>
           <div class="card stat">
             <span>İncelenen dosya</span><strong id="file-count">0</strong
             ><small id="file-count-detail">Mevcut Python dosyaları</small>
@@ -297,6 +355,8 @@ yield { stage: "analyzing" }
           <div class="card stat">
             <span>Bakım bulgusu</span><strong id="finding-count">0</strong
             ><small id="finding-count-detail">Gözden geçirilecek noktalar</small>
+
+            <small id="finding-files-detail">Gözden geçirilecek noktalar</small>
           </div>
           <div class="card stat">
             <span>Atlanan dosya</span><strong id="skip-count">0</strong
@@ -308,18 +368,41 @@ yield { stage: "analyzing" }
           </div>
         </div>
         <div id="model-notice" class="notice"></div>
-        <section id="files-section" class="card files-card">
+        <section id="files-section" class="card files-card" data-scroll-reveal>
+
           <div class="section-heading">
             <div>
               <h2>Dosyalara yakından bak</h2>
               <p>Ayrıntıları ve önerileri görmek için bir dosya seç.</p>
             </div>
-            <input
-              id="search"
-              type="search"
-              aria-label="Dosya adına göre filtrele"
-              placeholder="Dosya ara…"
-            />
+            <div class="files-header-controls">
+              <div class="view-switcher" role="tablist" aria-label="Sonuç görünümü">
+                <button
+                  id="view-list"
+                  class="view-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  Liste
+                </button>
+                <button
+                  id="view-map"
+                  class="view-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                >
+                  Repo haritası
+                </button>
+              </div>
+              <input
+                id="search"
+                type="search"
+                aria-label="Dosya yolu veya bulguya göre filtrele"
+                placeholder="Dosya yolu veya bulgu ara…"
+              />
+            </div>
           </div>
           <div class="file-toolbar">
             <label class="filter-toggle"
@@ -327,42 +410,71 @@ yield { stage: "analyzing" }
               dosyalar</label
             >
             <label class="sort-label"
+              >Bulgu türü
+              <select id="rule-filter">
+                <option value="all">Tüm bulgular</option>
+                <option value="complex_function">Karmaşık fonksiyon</option>
+                <option value="large_file">Büyük dosya</option>
+                <option value="dense_expressions">Yoğun ifadeler</option>
+                <option value="none">Bulgusuz dosyalar</option>
+              </select></label
+            >
+            <label class="sort-label"
               >Sırala
               <select id="file-sort">
                 <option value="original">Rapor sırası</option>
                 <option value="findings">Bulgu sayısı</option>
-                <option value="complexity">Karmaşıklık</option>
+                <option value="complexity">En yüksek karmaşıklık</option>
+
                 <option value="loc">Kod satırı (LOC)</option>
                 <option value="risk">Deneysel risk sırası</option>
                 <option value="name">Dosya adı</option>
               </select></label
             >
             <span id="keyboard-hint" class="keyboard-hint"><kbd>J</kbd><kbd>K</kbd> incele · <kbd>Enter</kbd> aç · pencerede <kbd>↑</kbd><kbd>↓</kbd></span>
-            <span id="visible-count" role="status"></span>
+            <button id="clear-filters" class="clear-filters" type="button" hidden>Filtreyi sıfırla</button>
+            <span id="visible-count" role="status" aria-live="polite"></span>
           </div>
-          <div class="table-wrap" aria-describedby="keyboard-hint">
+          <div id="list-view" class="table-wrap" aria-describedby="keyboard-hint">
             <table>
               <thead>
                 <tr>
-                  <th>Dosya</th>
-                  <th>Deneysel risk</th>
-                  <th>Kod satırı</th>
-                  <th>En yüksek karmaşıklık</th>
-                  <th>Bulgu</th>
+                  <th>Dosya yolu</th>
+                  <th>Bulgu türü</th>
+                  <th>İlgili metrikler</th>
+                  <th>Öneri</th>
                 </tr>
               </thead>
               <tbody id="file-rows"></tbody>
             </table>
           </div>
+          <div id="repo-map-view" class="repo-map-view" hidden>
+            <div class="map-toolbar">
+              <div id="map-legend" class="map-legend" aria-label="Harita göstergesi"></div>
+              <div class="map-actions">
+                <label class="filter-toggle"
+                  ><input id="include-skipped-map" type="checkbox" checked />
+                  Atlananları göster</label
+                >
+                <button id="map-expand-all" class="clear-filters" type="button">
+                  Tümünü aç
+                </button>
+                <button id="map-collapse-all" class="clear-filters" type="button">
+                  Tümünü daralt
+                </button>
+              </div>
+            </div>
+            <div id="repo-map-tree" class="repo-map-tree" aria-label="Klasör ve dosya haritası"></div>
+          </div>
           <p id="empty-files" class="empty-message" hidden>
             Bu seçimde gösterilecek dosya yok.
           </p>
         </section>
-        <details class="card detail-section">
+        <details id="results-model-details" class="card detail-section" data-scroll-reveal>
           <summary>Atlanan dosyalar ve nedenleri</summary>
           <ul id="skipped-list"></ul>
         </details>
-        <details class="card detail-section">
+        <details id="results-details" class="card detail-section" data-scroll-reveal>
           <summary>Model değerlendirmesi</summary>
           <p class="hint">
             Skorlar hata olasılığı değildir. Ayrıntılı araştırma çıktıları
@@ -370,6 +482,93 @@ yield { stage: "analyzing" }
           </p>
           <pre id="evaluation"></pre>
         </details>
+      </section>
+      <section id="compare-view" hidden aria-labelledby="compare-repo-name">
+        <div class="results-heading">
+          <div>
+            <div class="eyebrow">ANALİZ KARŞILAŞTIRMASI</div>
+            <h2 id="compare-repo-name"></h2>
+            <p id="compare-repo-path" class="muted"></p>
+          </div>
+          <div class="downloads">
+            <button id="compare-close" class="secondary" type="button">
+              Tekli görünüme dön
+            </button>
+          </div>
+        </div>
+        <div id="compare-dates" class="compare-dates-grid" data-scroll-reveal></div>
+        <div id="compare-warnings" class="warnings-list" hidden aria-live="polite"></div>
+        <div class="stats compare-stats" data-scroll-reveal>
+          <div class="card stat">
+            <span>Yeni ortaya çıkan</span><strong id="cmp-added-count">0</strong
+            ><small>Eşleşen dosyalarda yeni bulgular</small>
+          </div>
+          <div class="card stat">
+            <span>Artık görünmeyen</span><strong id="cmp-removed-count">0</strong
+            ><small>Önceki raporda olup yenide olmayanlar</small>
+          </div>
+          <div class="card stat">
+            <span>İki raporda da süren</span><strong id="cmp-persisting-count">0</strong
+            ><small>Metrik değişimi hesaplanan bulgular</small>
+          </div>
+          <div class="card stat">
+            <span>Karşılaştırılamıyor</span><strong id="cmp-unmatched-count">0</strong
+            ><small>Yalnızca tek raporda analiz edilen dosya</small>
+          </div>
+        </div>
+        <section class="card compare-section" aria-labelledby="cmp-added-title" data-scroll-reveal>
+          <div class="section-heading">
+            <div>
+              <h2 id="cmp-added-title">Yeni ortaya çıkan bulgular</h2>
+              <p>Her iki raporda da analiz edilen dosyalarda yeni görülen kurallar.</p>
+            </div>
+          </div>
+          <div id="cmp-added-list" class="diff-list"></div>
+        </section>
+        <section class="card compare-section" aria-labelledby="cmp-removed-title" data-scroll-reveal>
+          <div class="section-heading">
+            <div>
+              <h2 id="cmp-removed-title">Önceki rapora göre artık görünmeyen bulgular</h2>
+              <p>Her iki raporda da analiz edilip yeni raporda yer almayan kurallar.</p>
+            </div>
+          </div>
+          <div id="cmp-removed-list" class="diff-list"></div>
+        </section>
+        <section id="cmp-persisting-section" class="card compare-section" aria-labelledby="cmp-persisting-title" data-scroll-reveal>
+          <div class="section-heading">
+            <div>
+              <h2 id="cmp-persisting-title">İki raporda da bulunan bulgular ve metrik değişimleri</h2>
+              <p>Aynı dosya ve kural için önceki ve yeni metrik değerleri.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="persisting-table">
+              <thead>
+                <tr>
+                  <th>Dosya yolu</th>
+                  <th>Bulgu türü</th>
+                  <th>İlgili metrik</th>
+                  <th>Önceki</th>
+                  <th>Yeni</th>
+                  <th>Değişim</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-persisting-rows"></tbody>
+            </table>
+          </div>
+          <p id="cmp-persisting-empty" class="empty-message" hidden>
+            İki raporda da ortak süren bulgu yok.
+          </p>
+        </section>
+        <section class="card compare-section" aria-labelledby="cmp-unmatched-title" data-scroll-reveal>
+          <div class="section-heading">
+            <div>
+              <h2 id="cmp-unmatched-title">Eşleşmeyen dosyalar (karşılaştırılamıyor)</h2>
+              <p>Yalnızca bir raporda analiz edildiği için bulgu değişimi hesaplanamayan dosyalar.</p>
+            </div>
+          </div>
+          <div id="cmp-unmatched-list" class="diff-list"></div>
+        </section>
       </section>
       <footer>
         CodeScope
@@ -385,9 +584,11 @@ yield { stage: "analyzing" }
           <button id="detail-next" class="icon-button" type="button" aria-label="Sonraki dosya">↓</button>
           <button id="close-dialog" class="icon-button" type="button" aria-label="Ayrıntıları kapat">✕</button>
         </div>
+
       </div>
       <h2 id="detail-path"></h2>
-      <p id="detail-metrics" class="muted"></p>
+      <div id="detail-metrics" class="detail-metrics-grid" aria-label="Dosya metrikleri"></div>
+      <p id="detail-risk-note" class="hint"></p>
       <h3>Bakım önerileri</h3>
       <div id="detail-findings"></div>
       <p class="hint">

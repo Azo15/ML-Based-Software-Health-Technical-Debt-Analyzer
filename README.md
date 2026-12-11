@@ -40,7 +40,7 @@ ML-Based Software Health & Technical Debt Analyzer/
 │
 └── requirements.txt         # Proje bağımlılıkları
 
-## 🚀 Kurulum
+## 🚀 Kurulum.
 
 Python 3.12 veya üzeri gereklidir. Tekrarlanabilir kurulum için bu sürümde test edilen bağımlılıklar `requirements.lock` içinde sabitlenmiştir. `venv` klasörü Git tarafından takip edilmez; her makinede yeniden oluşturulur.
 
@@ -72,6 +72,18 @@ python -m cli.main analyze "C:\Hedef\Git\Reposu" --max-commits 200
 
 Spesifik Bir Dosyanın Analizi:
 python -m cli.main analyze "C:\Hedef\Git\Reposu" --file "src/core.py"
+
+### 🌐 Yerel Web Arayüzü (CodeScope)
+
+Tarayıcı üzerinden analiz sonuçlarını, dosya bulgularını, **Repo Haritası** ağacını ve aynı depoya ait iki taramanın karşılaştırmasını incelemek için yerel sunucuyu başlatabilirsiniz:
+
+```powershell
+.\start.cmd
+# veya doğrudan:
+python -m web --port 8765
+```
+
+Ayrıntılı Windows kurulumu için `docs/QUICKSTART_TR.md` dosyasına bakın.
 
 ## 🧠 Nasıl Çalışır?
 
