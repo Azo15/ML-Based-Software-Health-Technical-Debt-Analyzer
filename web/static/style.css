@@ -162,6 +162,21 @@ select {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
+.keyboard-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+kbd {
+  min-width: 18px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 10px Consolas, monospace;
+  text-align: center;
+}
 td.has-findings {
   color: #97451c;
   font-weight: 700;
@@ -983,6 +998,26 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.detail-position {
+  margin-right: 6px;
+  color: var(--muted);
+  font: 10px Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.dialog-actions .icon-button {
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 15px;
+}
+.dialog-actions .icon-button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 dialog h2 {
   overflow-wrap: anywhere;

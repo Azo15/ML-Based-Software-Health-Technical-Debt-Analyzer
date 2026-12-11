@@ -353,6 +353,18 @@ td.has-findings {
 pre {
   color: #adcabb;
 }
+kbd {
+  color: #b7d6c5;
+  border-color: #9cddbd3b;
+  background: #06160e9c;
+}
+.keyboard-hint,
+.detail-position {
+  color: #9ab3a5;
+}
+.dialog-actions .icon-button:disabled {
+  color: #71887b;
+}
 footer {
   color: #a3bcb0;
 }

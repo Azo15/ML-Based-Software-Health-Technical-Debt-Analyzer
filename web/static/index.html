@@ -332,9 +332,12 @@ yield { stage: "analyzing" }
                 <option value="original">Rapor sırası</option>
                 <option value="findings">Bulgu sayısı</option>
                 <option value="complexity">Karmaşıklık</option>
+                <option value="loc">Kod satırı (LOC)</option>
+                <option value="risk">Deneysel risk sırası</option>
                 <option value="name">Dosya adı</option>
               </select></label
             >
+            <span class="keyboard-hint"><kbd>J</kbd><kbd>K</kbd> dosyalar arasında · <kbd>Enter</kbd> ayrıntıyı aç</span>
             <span id="visible-count" role="status"></span>
           </div>
           <div class="table-wrap">
@@ -376,13 +379,12 @@ yield { stage: "analyzing" }
     <dialog id="file-dialog" aria-labelledby="detail-path">
       <div class="dialog-top">
         <span class="eyebrow">DOSYA İNCELEMESİ</span
-        ><button
-          id="close-dialog"
-          class="icon-button"
-          aria-label="Ayrıntıları kapat"
-        >
-          ✕
-        </button>
+        ><div class="dialog-actions">
+          <span id="detail-position" class="detail-position"></span>
+          <button id="detail-prev" class="icon-button" type="button" aria-label="Önceki dosya">↑</button>
+          <button id="detail-next" class="icon-button" type="button" aria-label="Sonraki dosya">↓</button>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="Ayrıntıları kapat">✕</button>
+        </div>
       </div>
       <h2 id="detail-path"></h2>
       <p id="detail-metrics" class="muted"></p>

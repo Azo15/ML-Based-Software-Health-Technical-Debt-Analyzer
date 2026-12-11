@@ -39,7 +39,9 @@ let currentId = null,
   viewVersion = 0,
   pollTimer = null,
   files = [],
-  lastJobs = [];
+  lastJobs = [],
+  visibleFiles = [],
+  activeFileIndex = -1;
 function setWorkspaceView(view) {
   const labels = {
     "new-scan": "Yeni analiz",
@@ -373,8 +375,21 @@ function renderFiles() {
           b.metrics.cyclomatic_complexity_max -
             a.metrics.cyclomatic_complexity_max || byName
         );
+      if (sort === "loc") return b.metrics.loc - a.metrics.loc || byName;
+      if (sort === "risk") {
+        const aRisk = a.result.risk_score;
+        const bRisk = b.result.risk_score;
+        if (aRisk == null || bRisk == null) {
+          if (aRisk == null && bRisk != null) return 1;
+          if (bRisk == null && aRisk != null) return -1;
+          return byName;
+        }
+        return bRisk - aRisk || byName;
+      }
       return byName;
     });
+  visibleFiles = selected;
+  activeFileIndex = -1;
   text("visible-count", `${selected.length} / ${files.length} dosya`);
   $("file-rows").replaceChildren();
   $("empty-files").hidden = selected.length > 0;
@@ -405,7 +420,8 @@ function renderFiles() {
     $("file-rows").append(row);
   }
 }
-function openFile(file) {
+function openFile(file, index = visibleFiles.indexOf(file)) {
+  activeFileIndex = index;
   text("detail-path", file.path);
   text(
     "detail-metrics",
@@ -444,12 +460,54 @@ function openFile(file) {
     p.textContent = "Bu dosyada mevcut kurallara göre bakım bulgusu yok.";
     $("detail-findings").append(p);
   }
+  syncFileDialogNavigation();
   $("file-dialog").showModal();
 }
+function syncFileDialogNavigation() {
+  const total = visibleFiles.length;
+  text("detail-position", total && activeFileIndex >= 0 ? `${activeFileIndex + 1} / ${total}` : "");
+  $("detail-prev").disabled = activeFileIndex <= 0;
+  $("detail-next").disabled = activeFileIndex < 0 || activeFileIndex >= total - 1;
+}
+function navigateFile(direction) {
+  if (!visibleFiles.length) return;
+  const next =
+    activeFileIndex < 0
+      ? direction > 0
+        ? 0
+        : visibleFiles.length - 1
+      : activeFileIndex + direction;
+  if (next < 0 || next >= visibleFiles.length) return;
+  openFile(visibleFiles[next], next);
+}
 $("close-dialog").addEventListener("click", () => $("file-dialog").close());
+$("detail-prev").addEventListener("click", () => navigateFile(-1));
+$("detail-next").addEventListener("click", () => navigateFile(1));
 $("search").addEventListener("input", renderFiles);
 $("findings-only").addEventListener("change", renderFiles);
 $("file-sort").addEventListener("change", renderFiles);
+document.addEventListener("keydown", (event) => {
+  const dialogOpen = $("file-dialog").open;
+  const target = event.target;
+  const typing =
+    target instanceof HTMLElement &&
+    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (dialogOpen) {
+    if (["j", "arrowdown", "arrowright"].includes(key)) {
+      event.preventDefault();
+      navigateFile(1);
+    } else if (["k", "arrowup", "arrowleft"].includes(key)) {
+      event.preventDefault();
+      navigateFile(-1);
+    }
+    return;
+  }
+  if ($("results").hidden || !["j", "k"].includes(key)) return;
+  event.preventDefault();
+  navigateFile(key === "j" ? 1 : -1);
+});
 $("refresh").addEventListener("click", async () => {
   try {
     await refreshHistory();
