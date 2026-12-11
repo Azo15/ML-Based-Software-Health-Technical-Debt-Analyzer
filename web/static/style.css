@@ -748,6 +748,74 @@ progress {
   gap: 16px;
   margin: 32px 0 20px;
 }
+.results-hero {
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(115deg, #ffffff05, transparent 72%);
+}
+.results-identity {
+  min-width: 0;
+}
+.results-actions {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+}
+.report-status {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.report-status-complete {
+  color: #8ceeb5;
+  border-color: #67d8994d;
+  background: #143624;
+}
+.report-status-partial {
+  color: #f4cd84;
+  border-color: #e4b45e55;
+  background: #3d2c1438;
+}
+.report-status-empty {
+  color: #b7d6c5;
+  background: #ffffff08;
+}
+.scan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+.meta-chip {
+  max-width: min(100%, 360px);
+  overflow: hidden;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font: 10px Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.report-warnings {
+  display: grid;
+  gap: 7px;
+  margin: -8px 0 18px;
+}
+.report-warning {
+  padding: 11px 14px;
+  border-left: 3px solid #e4b45e;
+  border-radius: 4px;
+  color: #f4dfb2;
+  background: #e4b45e12;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
 .results-heading h2 {
   font-size: 25px;
   overflow-wrap: anywhere;
@@ -777,7 +845,7 @@ progress {
 }
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .stat {
@@ -1087,6 +1155,7 @@ dialog h3 {
     padding: 14px;
   }
   .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .stat {

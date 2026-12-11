@@ -272,15 +272,30 @@ function renderReport(report, job) {
     "scan-info",
     `${status[report.status] || "Analiz tamamlandı"} · ${new Date(job.created).toLocaleString("tr-TR")}`,
   );
+  const statusBadge = $("report-status");
+  statusBadge.className = `report-status report-status-${report.status || "complete"}`;
+  statusBadge.textContent = status[report.status] || "Analiz tamamlandı";
+  renderScanMetadata(report);
   text("file-count", files.length);
-  text(
-    "finding-count",
-    files.reduce(
-      (n, file) => n + file.result.maintainability_findings.length,
-      0,
-    ),
+  const findingCount = files.reduce(
+    (n, file) => n + (file.result?.maintainability_findings?.length || 0),
+    0,
   );
+  const findingFiles = files.filter(
+    (file) => (file.result?.maintainability_findings?.length || 0) > 0,
+  ).length;
+  text("finding-count", findingCount);
+  text("file-count-detail", `${files.length} dosya rapora dahil edildi`);
+  text("finding-count-detail", `${findingFiles} dosyada bakım bulgusu`);
   text("skip-count", report.skipped_files?.length || 0);
+  text("training-count", report.summary?.training_revisions ?? 0);
+  text(
+    "model-status-detail",
+    report.evaluation_details?.status === "evaluated"
+      ? "Deneysel risk sıralaması hazır"
+      : "Risk modeli kullanılamıyor",
+  );
+  renderReportWarnings(report.warnings || []);
   text(
     "model-notice",
     report.evaluation_details?.status === "evaluated"
@@ -302,6 +317,39 @@ function renderReport(report, job) {
   }
   text("evaluation", report.model_evaluation || "Değerlendirme bulunmuyor.");
   renderFiles();
+}
+function renderScanMetadata(report) {
+  const container = $("scan-meta");
+  container.replaceChildren();
+  const scan = report.scan || {};
+  const repoState = report.repository_state || {};
+  const values = [
+    scan.max_commits != null && [`Commit sınırı ${scan.max_commits}`, "commit"],
+    scan.observation_commits != null && [`Gözlem penceresi ${scan.observation_commits}`, "window"],
+    repoState.head && [`HEAD ${String(repoState.head).slice(0, 7)}`, "head"],
+    repoState.tracked_changes != null && [
+      repoState.tracked_changes ? "İzlenen değişiklik var" : "Çalışma ağacı temiz",
+      repoState.tracked_changes ? "dirty" : "clean",
+    ],
+    scan.file && [`Dosya ${scan.file}`, "file"],
+  ].filter(Boolean);
+  for (const [label, kind] of values) {
+    const chip = document.createElement("span");
+    chip.className = `meta-chip meta-chip-${kind}`;
+    chip.textContent = label;
+    container.append(chip);
+  }
+}
+function renderReportWarnings(warnings) {
+  const container = $("report-warnings");
+  container.replaceChildren();
+  container.hidden = !warnings.length;
+  for (const warning of warnings) {
+    const item = document.createElement("p");
+    item.className = "report-warning";
+    item.textContent = typeof warning === "string" ? warning : warning.message || warning.code || "Rapor uyarısı";
+    container.append(item);
+  }
 }
 function renderFiles() {
   const query = $("search").value.toLocaleLowerCase("tr-TR");

@@ -278,6 +278,37 @@ input:focus,
   color: #a0f3bd;
   border-color: #78e5a2;
 }
+.results-hero {
+  border-color: #9cddbd36;
+  background:
+    radial-gradient(ellipse at 100% 0%, #75e6ac0b, transparent 58%),
+    linear-gradient(115deg, #1230218c, #081811c9);
+}
+.meta-chip {
+  border-color: #9cddbd30;
+  color: #a8c5b4;
+  background: #06160e70;
+}
+.report-warning {
+  border-left-color: #e4b45e;
+  color: #f4dfb2;
+  background: #e4b45e12;
+}
+.report-status {
+  border-color: #9cddbd38;
+  color: #a3bcb0;
+  background: #08181180;
+}
+.report-status-complete {
+  color: #8ceeb5;
+  border-color: #67d8994d;
+  background: #143624;
+}
+.report-status-partial {
+  color: #f4cd84;
+  border-color: #e4b45e55;
+  background: #3d2c1438;
+}
 .advanced,
 .journey,
 .journey article + article {
