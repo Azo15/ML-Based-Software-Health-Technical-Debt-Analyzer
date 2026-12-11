@@ -273,6 +273,10 @@ p {
 .workspace-label {
   margin: 52px 12px 17px;
 }
+.workspace-nav {
+  display: grid;
+  gap: 7px;
+}
 .nav-active {
   background: #303137;
   border: 1px solid #4c4844;
@@ -280,7 +284,30 @@ p {
   padding: 14px;
   display: flex;
   gap: 12px;
+  align-items: center;
   font-size: 14px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #a9abad;
+  font-size: 13px;
+}
+.nav-glyph {
+  width: 16px;
+  text-align: center;
+  font-size: 16px;
+}
+.nav-link[hidden] {
+  display: none;
+}
+.nav-link:hover {
+  color: #e8f1ed;
+  background: #ffffff08;
 }
 .history-heading {
   display: flex;
@@ -365,6 +392,19 @@ main {
   border-bottom: 1px solid var(--line);
   font-size: 12px;
   color: var(--muted);
+}
+.topbar-context {
+  display: grid;
+  gap: 5px;
+}
+.topbar-kicker {
+  color: var(--accent);
+  font: 9px Consolas, monospace;
+  letter-spacing: 1.7px;
+}
+#workspace-context {
+  color: inherit;
+  font-weight: 600;
 }
 .crumb {
   margin: 0 12px;
@@ -839,10 +879,19 @@ dialog h3 {
     font-size: 22px;
   }
   .workspace-label,
-  .nav-active,
   .history-heading,
   .sidebar-foot {
     display: none;
+  }
+  .workspace-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-top: 12px;
+  }
+  .workspace-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .history {
     display: flex;

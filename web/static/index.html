@@ -72,7 +72,20 @@ yield { stage: "analyzing" }
         ></a
       >
       <div class="workspace-label">ÇALIŞMA ALANIN</div>
-      <a class="nav-active" href="#new-scan">◈ <span>Proje analizi</span></a>
+      <nav class="workspace-nav" aria-label="Çalışma alanı gezinme">
+        <a class="nav-active" href="#new-scan" data-workspace-target="new-scan" aria-current="page">
+          <span class="nav-glyph" aria-hidden="true">◈</span><span>Yeni analiz</span>
+        </a>
+        <a class="nav-link" href="#welcome" data-workspace-target="welcome">
+          <span class="nav-glyph" aria-hidden="true">⌁</span><span>Nasıl çalışır</span>
+        </a>
+        <a class="nav-link" href="#results" data-workspace-target="results" hidden>
+          <span class="nav-glyph" aria-hidden="true">▤</span><span>Sonuç özeti</span>
+        </a>
+        <a class="nav-link" href="#files-section" data-workspace-target="files-section" hidden>
+          <span class="nav-glyph" aria-hidden="true">⌘</span><span>Dosya inceleme</span>
+        </a>
+      </nav>
       <div class="history-heading">
         <span>SON ANALİZLER</span
         ><button
@@ -93,7 +106,10 @@ yield { stage: "analyzing" }
     </aside>
     <main>
       <header class="topbar">
-        <span>Çalışma alanı <span class="crumb">/</span> Proje analizi</span>
+        <div class="topbar-context">
+          <span class="topbar-kicker">LOCAL WORKSPACE</span>
+          <span>Çalışma alanı <span class="crumb">/</span> <strong id="workspace-context">Yeni analiz</strong></span>
+        </div>
         <div class="topbar-actions">
           <button
             id="motion-toggle"
@@ -260,7 +276,7 @@ yield { stage: "analyzing" }
           </div>
         </div>
         <div id="model-notice" class="notice"></div>
-        <section class="card files-card">
+        <section id="files-section" class="card files-card">
           <div class="section-heading">
             <div>
               <h2>Dosyalara yakından bak</h2>

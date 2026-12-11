@@ -39,6 +39,32 @@ let currentId = null,
   viewVersion = 0,
   pollTimer = null,
   files = [];
+function setWorkspaceView(view) {
+  const labels = {
+    "new-scan": "Yeni analiz",
+    welcome: "Çalışma alanına genel bakış",
+    "job-panel": "Analiz durumu",
+    results: "Sonuç özeti",
+    "files-section": "Dosya inceleme",
+  };
+  text("workspace-context", labels[view] || labels["new-scan"]);
+  for (const link of document.querySelectorAll("[data-workspace-target]")) {
+    const active = link.dataset.workspaceTarget === view;
+    link.classList.toggle("nav-active", active);
+    link.classList.toggle("nav-link", !active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+for (const link of document.querySelectorAll("[data-workspace-target]")) {
+  link.addEventListener("click", (event) => {
+    const target = $(link.dataset.workspaceTarget);
+    if (!target || target.hidden) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    setWorkspaceView(link.dataset.workspaceTarget);
+  });
+}
 function text(id, value) {
   $(id).textContent = value;
 }
@@ -104,6 +130,9 @@ async function selectJob(id) {
   $("results").hidden = true;
   $("welcome").hidden = true;
   $("job-panel").hidden = false;
+  document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
+  document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
+  setWorkspaceView("job-panel");
   $("form-error").hidden = true;
   text("job-title", "Analiz yükleniyor…");
   text("job-state", "Yükleniyor");
@@ -152,6 +181,7 @@ async function selectJob(id) {
 function renderReport(report, job) {
   files = report.files || [];
   $("results").hidden = false;
+  setWorkspaceView("results");
   $("search").value = "";
   $("findings-only").checked = false;
   $("file-sort").value = "original";

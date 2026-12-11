@@ -157,6 +157,19 @@ h1 span,
   background: #71d79912;
   border-color: #72c89a30;
 }
+.nav-link {
+  color: #a3bcb0;
+}
+.nav-link:hover {
+  color: #e2f3eb;
+  border-color: #72c89a20;
+}
+.nav-active .nav-glyph {
+  color: #83efb0;
+}
+.topbar-kicker {
+  color: #83efb0;
+}
 .history button {
   color: #d3e8dc;
 }
