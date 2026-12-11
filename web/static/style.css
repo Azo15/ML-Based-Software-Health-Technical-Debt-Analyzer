@@ -1048,6 +1048,12 @@ dialog h3 {
   }
 }
 @media (max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recent-repository-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .intro {
     grid-template-columns: 1fr;
   }
@@ -1083,6 +1089,12 @@ dialog h3 {
   .results-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+  .results-actions {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 @media (max-width: 700px) {
@@ -1167,6 +1179,9 @@ dialog h3 {
   .history:empty {
     display: none;
   }
+  .recent-repository-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
   main {
     margin-left: 0;
     padding: 0 18px;
@@ -1182,6 +1197,22 @@ dialog h3 {
   }
   .scan-card {
     padding: 20px;
+  }
+  .results-hero {
+    padding: 19px 17px;
+  }
+  .results-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .downloads {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .downloads .secondary {
+    flex: 1 1 auto;
+    text-align: center;
   }
   .input-row {
     flex-direction: column;
@@ -1210,6 +1241,11 @@ dialog h3 {
   #search {
     width: 100%;
   }
+  .keyboard-hint {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+  }
   .welcome-tags {
     gap: 10px;
     flex-wrap: wrap;
@@ -1223,6 +1259,14 @@ dialog h3 {
   }
   h2 {
     font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .recent-repository:hover {
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

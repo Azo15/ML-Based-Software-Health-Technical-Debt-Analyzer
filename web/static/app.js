@@ -39,7 +39,6 @@ let currentId = null,
   viewVersion = 0,
   pollTimer = null,
   files = [],
-  lastJobs = [],
   visibleFiles = [],
   activeFileIndex = -1;
 function setWorkspaceView(view) {
@@ -51,7 +50,7 @@ function setWorkspaceView(view) {
     "files-section": "Dosya inceleme",
   };
   text("workspace-context", labels[view] || labels["new-scan"]);
-  for (const link of document.querySelectorAll("[data-workspace-target]")) {
+  for (const link of document.querySelectorAll(".workspace-nav [data-workspace-target]")) {
     const active = link.dataset.workspaceTarget === view;
     link.classList.toggle("nav-active", active);
     link.classList.toggle("nav-link", !active);
@@ -64,12 +63,18 @@ for (const link of document.querySelectorAll("[data-workspace-target]")) {
     const target = $(link.dataset.workspaceTarget);
     if (!target || target.hidden) return;
     event.preventDefault();
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.scrollIntoView({ behavior: workspaceScrollBehavior(), block: "start" });
     setWorkspaceView(link.dataset.workspaceTarget);
   });
 }
 function text(id, value) {
   $(id).textContent = value;
+}
+function workspaceScrollBehavior() {
+  return document.documentElement.classList.contains("motion-paused") ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
 }
 function projectName(path) {
   return path.replace(/\\/g, "/").replace(/\/$/, "").split("/").pop() || path;
@@ -101,7 +106,6 @@ function showError(error) {
   $("form-error").hidden = false;
 }
 function renderHistory(jobs) {
-  lastJobs = jobs;
   $("history").replaceChildren();
   if (!jobs.length) {
     const p = document.createElement("p");
@@ -156,7 +160,8 @@ function renderRecentRepositories(jobs) {
     button.addEventListener("click", () => {
       $("repo").value = path;
       $("repo").focus();
-      $("repo").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("repo").scrollIntoView({ behavior: workspaceScrollBehavior(), block: "center" });
+      setWorkspaceView("new-scan");
       text("workspace-context", `${projectName(path)} · hazır`);
     });
     list.append(button);
@@ -174,10 +179,11 @@ async function selectJob(id) {
   history.replaceState(null, "", `#scan=${encodeURIComponent(id)}`);
   $("results").hidden = true;
   $("welcome").hidden = true;
+  document.querySelector("[data-workspace-target='welcome']")?.setAttribute("hidden", "");
   $("job-panel").hidden = false;
   document.querySelector("[data-workspace-target='job-panel']")?.removeAttribute("hidden");
-  document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
-  document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
+  document.querySelector("[data-workspace-target='results']")?.setAttribute("hidden", "");
+  document.querySelector("[data-workspace-target='files-section']")?.setAttribute("hidden", "");
   setWorkspaceView("job-panel");
   $("form-error").hidden = true;
   text("job-title", "Analiz yükleniyor…");
@@ -205,7 +211,7 @@ async function selectJob(id) {
               (p?.total ? ` · ${p.completed} / ${p.total}` : ""),
       );
       $("job-progress").hidden = ["failed", "succeeded"].includes(job.state);
-      document.querySelector("[data-workspace-target='results']")?.toggleAttribute("hidden", !["succeeded", "running"].includes(job.state));
+      document.querySelector("[data-workspace-target='results']")?.toggleAttribute("hidden", job.state !== "succeeded");
       document.querySelector(".job-jump").hidden = job.state !== "succeeded";
       if (p?.total) {
         $("job-progress").max = p.total;
@@ -242,24 +248,25 @@ async function selectJob(id) {
 }
 function updateJobStages(state, activeStage) {
   const stageElements = Array.from(document.querySelectorAll(".job-stage"));
-  const activeIndex = Math.max(
-    0,
-    stageElements.findIndex((element) => element.dataset.stage === activeStage),
+  let activeIndex = stageElements.findIndex(
+    (element) => element.dataset.stage === activeStage,
   );
+  if (activeIndex < 0 && state === "queued") activeIndex = 0;
   stageElements.forEach((element, index) => {
     element.classList.toggle("is-past", index < activeIndex);
     element.classList.toggle("is-active", index === activeIndex && ["running", "queued"].includes(state));
     element.classList.toggle("is-done", index === activeIndex && state === "succeeded");
     element.classList.toggle("is-failed", index === activeIndex && state === "failed");
-    element.setAttribute(
-      "aria-current",
-      index === activeIndex && ["running", "queued"].includes(state) ? "step" : "false",
-    );
+    if (index === activeIndex && ["running", "queued"].includes(state)) {
+      element.setAttribute("aria-current", "step");
+    } else element.removeAttribute("aria-current");
   });
 }
 function renderReport(report, job) {
   files = report.files || [];
   $("results").hidden = false;
+  document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
+  document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
   setWorkspaceView("results");
   $("search").value = "";
   $("findings-only").checked = false;
@@ -461,7 +468,8 @@ function openFile(file, index = visibleFiles.indexOf(file)) {
     $("detail-findings").append(p);
   }
   syncFileDialogNavigation();
-  $("file-dialog").showModal();
+  const dialog = $("file-dialog");
+  if (!dialog.open) dialog.showModal();
 }
 function syncFileDialogNavigation() {
   const total = visibleFiles.length;
