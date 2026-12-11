@@ -173,6 +173,7 @@ async function selectJob(id) {
   $("results").hidden = true;
   $("welcome").hidden = true;
   $("job-panel").hidden = false;
+  document.querySelector("[data-workspace-target='job-panel']")?.removeAttribute("hidden");
   document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
   document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
   setWorkspaceView("job-panel");
@@ -189,6 +190,7 @@ async function selectJob(id) {
       text("job-title", projectName(job.payload.repo_path));
       text("job-state", states[job.state]);
       const p = job.progress;
+      updateJobStages(job.state, p?.stage);
       text(
         "job-description",
         job.state === "failed"
@@ -201,10 +203,25 @@ async function selectJob(id) {
               (p?.total ? ` · ${p.completed} / ${p.total}` : ""),
       );
       $("job-progress").hidden = ["failed", "succeeded"].includes(job.state);
+      document.querySelector("[data-workspace-target='results']")?.toggleAttribute("hidden", !["succeeded", "running"].includes(job.state));
+      document.querySelector(".job-jump").hidden = job.state !== "succeeded";
       if (p?.total) {
         $("job-progress").max = p.total;
         $("job-progress").value = p.completed;
+        text("progress-detail", `${p.completed} / ${p.total} · ${stages[p.stage] || "İşleniyor"}`);
       } else $("job-progress").removeAttribute("value");
+      if (!p?.total) {
+        text(
+          "progress-detail",
+          job.state === "queued"
+            ? "Kuyrukta · analiz sırası bekleniyor"
+            : job.state === "succeeded"
+              ? "Rapor hazır · sonuç özeti görüntülenebilir"
+              : job.state === "failed"
+                ? "İşlem durdu · hata ayrıntısını kontrol et"
+                : stages[p?.stage] || "Aşama bilgisi bekleniyor",
+        );
+      }
       if (job.state === "succeeded") {
         const report = await api(`/api/scans/${id}/report`);
         if (version !== viewVersion) return;
@@ -220,6 +237,23 @@ async function selectJob(id) {
     }
   }
   await poll();
+}
+function updateJobStages(state, activeStage) {
+  const stageElements = Array.from(document.querySelectorAll(".job-stage"));
+  const activeIndex = Math.max(
+    0,
+    stageElements.findIndex((element) => element.dataset.stage === activeStage),
+  );
+  stageElements.forEach((element, index) => {
+    element.classList.toggle("is-past", index < activeIndex);
+    element.classList.toggle("is-active", index === activeIndex && ["running", "queued"].includes(state));
+    element.classList.toggle("is-done", index === activeIndex && state === "succeeded");
+    element.classList.toggle("is-failed", index === activeIndex && state === "failed");
+    element.setAttribute(
+      "aria-current",
+      index === activeIndex && ["running", "queued"].includes(state) ? "step" : "false",
+    );
+  });
 }
 function renderReport(report, job) {
   files = report.files || [];

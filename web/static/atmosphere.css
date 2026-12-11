@@ -163,6 +163,25 @@ h1 span,
   background: #1b382a;
   border-color: #76bd9640;
 }
+.job-stage {
+  border-color: #9cddbd26;
+  background: #08181180;
+}
+.job-stage.is-active,
+.job-stage.is-done {
+  border-color: #7ee8ab91;
+  background: #1a4730a6;
+}
+.job-stage.is-failed {
+  border-color: #e8847780;
+  background: #411e224d;
+}
+.job-jump {
+  color: #83efb0;
+}
+.progress-detail {
+  color: #9ab3a5;
+}
 .nav-active,
 .history button.active,
 .history button:hover {

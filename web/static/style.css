@@ -648,10 +648,73 @@ summary {
   padding: 23px;
   margin-top: 20px;
 }
-.job-line {
+.job-panel-heading {
   display: flex;
   justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+}
+.job-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+}
+.job-panel .eyebrow {
+  margin-bottom: 8px;
+}
+.job-jump {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.job-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.job-stage {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: #ffffff03;
+}
+.job-stage > span {
+  font: 10px Consolas, monospace;
+  opacity: 0.72;
+}
+.job-stage strong {
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.job-stage.is-past {
+  opacity: 0.78;
+}
+.job-stage.is-active,
+.job-stage.is-done {
+  color: #e9fff1;
+  border-color: var(--accent);
+  background: #75e6ac13;
+}
+.job-stage.is-active > span,
+.job-stage.is-done > span {
+  opacity: 1;
+}
+.job-stage.is-failed {
+  color: #ffd8d1;
+  border-color: #e88477;
+  background: #e8847714;
 }
 .job-panel p {
   font-size: 13px;
@@ -663,6 +726,20 @@ progress {
   height: 8px;
   accent-color: var(--accent);
   margin-top: 16px;
+}
+.progress-footer {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+.progress-footer progress {
+  min-width: 0;
+}
+.progress-detail {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
 .results-heading {
   display: flex;
@@ -891,6 +968,9 @@ dialog h3 {
   .options {
     grid-template-columns: 1fr 1fr;
   }
+  .job-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .options label:last-child {
     grid-column: 1/-1;
   }
@@ -925,6 +1005,23 @@ dialog h3 {
   }
   .job-line {
     flex-wrap: wrap;
+  }
+  .job-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .job-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .job-stage {
+    padding: 10px;
+  }
+  .progress-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
   }
   .topbar .pill {
     font-size: 9px;

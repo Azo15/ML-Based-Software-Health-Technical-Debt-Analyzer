@@ -79,6 +79,9 @@ yield { stage: "analyzing" }
         <a class="nav-link" href="#welcome" data-workspace-target="welcome">
           <span class="nav-glyph" aria-hidden="true">⌁</span><span>Nasıl çalışır</span>
         </a>
+        <a class="nav-link" href="#job-panel" data-workspace-target="job-panel" hidden>
+          <span class="nav-glyph" aria-hidden="true">◷</span><span>Canlı analiz</span>
+        </a>
         <a class="nav-link" href="#results" data-workspace-target="results" hidden>
           <span class="nav-glyph" aria-hidden="true">▤</span><span>Sonuç özeti</span>
         </a>
@@ -223,15 +226,28 @@ yield { stage: "analyzing" }
         <p id="form-error" class="error" role="alert" hidden></p>
       </section>
       <section id="job-panel" class="card job-panel" hidden aria-live="polite">
-        <div class="job-line">
-          <h2 id="job-title">Analiz hazırlanıyor</h2>
-          <span id="job-state" class="pill"></span>
+        <div class="job-panel-heading">
+          <div class="job-line">
+            <div>
+              <div class="eyebrow">CANLI ANALİZ AKIŞI</div>
+              <h2 id="job-title">Analiz hazırlanıyor</h2>
+            </div>
+            <span id="job-state" class="pill"></span>
+          </div>
+          <a class="job-jump" href="#results" data-workspace-target="results" hidden>Son rapora git <span aria-hidden="true">↘</span></a>
         </div>
         <p id="job-description"></p>
-        <progress
-          id="job-progress"
-          aria-label="Geçerli analiz adımının ilerlemesi"
-        ></progress>
+        <ol id="job-stages" class="job-stages" aria-label="Analiz aşamaları">
+          <li class="job-stage" data-stage="validating"><span>01</span><strong>Depo kontrolü</strong></li>
+          <li class="job-stage" data-stage="mining"><span>02</span><strong>Git geçmişi</strong></li>
+          <li class="job-stage" data-stage="historical_metrics"><span>03</span><strong>Tarihsel ölçüm</strong></li>
+          <li class="job-stage" data-stage="training"><span>04</span><strong>Model değerlendirme</strong></li>
+          <li class="job-stage" data-stage="current_files"><span>05</span><strong>Dosya inceleme</strong></li>
+        </ol>
+        <div class="progress-footer">
+          <progress id="job-progress" aria-label="Geçerli analiz adımının ilerlemesi"></progress>
+          <span id="progress-detail" class="progress-detail">İlerleme bilgisi bekleniyor</span>
+        </div>
       </section>
       <section id="welcome" class="welcome">
         <div class="welcome-heading">
