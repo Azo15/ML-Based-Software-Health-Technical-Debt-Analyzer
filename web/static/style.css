@@ -1712,6 +1712,66 @@ dialog h3 {
   .job-stage {
     padding: 10px;
   }
+  .map-toolbar {
+    align-items: stretch;
+  }
+  .map-location {
+    flex-wrap: wrap;
+  }
+  .map-location-stats {
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 5px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .map-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .map-controls input {
+    width: 100%;
+    min-width: 0;
+  }
+  .map-controls > button {
+    grid-column: 1 / -1;
+    min-height: 40px;
+  }
+  .map-actions {
+    justify-content: flex-start;
+  }
+  .map-folder-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .map-folder-focus {
+    justify-self: end;
+    min-height: 34px;
+    margin: 0 4px 2px 0;
+  }
+  dialog.file-inspector {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(88vh, 880px);
+    height: min(88dvh, 880px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+    animation-name: inspector-enter-mobile;
+  }
+  @keyframes inspector-enter-mobile {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
   .progress-footer {
     grid-template-columns: minmax(0, 1fr);
     gap: 7px;
@@ -1905,6 +1965,9 @@ dialog h3 {
   }
   .recent-repository:hover {
     transform: none;
+  }
+  dialog.file-inspector {
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

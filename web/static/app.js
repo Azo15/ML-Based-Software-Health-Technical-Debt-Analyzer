@@ -1709,6 +1709,7 @@ function renderMapFolder(folder, depth, expandAll) {
   focusButton.className = "map-folder-focus";
   focusButton.textContent = "Odaklan";
   focusButton.setAttribute("aria-label", `${folder.name} klasörüne odaklan`);
+  focusButton.title = folder.path;
   focusButton.addEventListener("click", () => focusMapFolder(folder.path));
   item.append(details, focusButton);
   return item;
@@ -1756,11 +1757,12 @@ function renderRepoMap(analyzedFiles, skippedList, { expandAll = false } = {}) {
     : tree;
   renderMapBreadcrumb();
   const folder = focusedFolder || { folders: [], files: [] };
-  const totalFiles = folder.totalFileCount || 0;
+  const analyzedCount = folder.analyzedCount || 0;
+  const skippedCount = folder.skippedCount || 0;
   const totalFindings = folder.findingCount || 0;
   text(
     "map-location-stats",
-    `${totalFiles} eşleşen öğe · ${totalFindings} bulgu`,
+    `${analyzedCount} incelendi · ${skippedCount} atlandı · ${totalFindings} bulgu`,
   );
   const container = $("repo-map-tree");
   container.replaceChildren();
