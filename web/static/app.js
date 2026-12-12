@@ -186,6 +186,7 @@ visibleFiles = [],
   activeFileIndex = -1,
   skippedFiles = [],
   activeView = "list",
+  focusedMapPath = "",
   lastJobs = [],
   compareMode = false,
   compareSelection = [];
@@ -1452,8 +1453,10 @@ function createTreeNode(name, path) {
     files: [],
     analyzedCount: 0,
     skippedCount: 0,
+    totalFileCount: 0,
     findingCount: 0,
     findingsFilesCount: 0,
+    findingsByRule: {},
   };
 }
 function insertIntoRepoTree(root, rawPath, entry) {
@@ -1484,20 +1487,31 @@ function finalizeRepoTree(node) {
   );
   let analyzedCount = 0;
   let skippedCount = 0;
+  let totalFileCount = 0;
   let findingCount = 0;
   let findingsFilesCount = 0;
+  const findingsByRule = {};
   for (const child of sortedFolders) {
     analyzedCount += child.analyzedCount;
     skippedCount += child.skippedCount;
+    totalFileCount += child.totalFileCount;
     findingCount += child.findingCount;
     findingsFilesCount += child.findingsFilesCount;
+    for (const [rule, count] of Object.entries(child.findingsByRule)) {
+      findingsByRule[rule] = (findingsByRule[rule] || 0) + count;
+    }
   }
   for (const fileEntry of sortedFiles) {
+    totalFileCount += 1;
     if (fileEntry.kind === "analyzed") {
       analyzedCount += 1;
-      const count = fileEntry.file.result.maintainability_findings.length;
+      const findings = fileEntry.file.result.maintainability_findings || [];
+      const count = findings.length;
       findingCount += count;
       if (count > 0) findingsFilesCount += 1;
+      for (const finding of findings) {
+        findingsByRule[finding.rule] = (findingsByRule[finding.rule] || 0) + 1;
+      }
     } else {
       skippedCount += 1;
     }
@@ -1509,8 +1523,10 @@ function finalizeRepoTree(node) {
     files: sortedFiles,
     analyzedCount,
     skippedCount,
+    totalFileCount,
     findingCount,
     findingsFilesCount,
+    findingsByRule,
   };
 }
 function buildRepoTree(analyzedFiles, skippedList) {
@@ -1522,6 +1538,15 @@ function buildRepoTree(analyzedFiles, skippedList) {
     insertIntoRepoTree(root, item.path, { kind: "skipped", skipped: item });
   }
   return finalizeRepoTree(root);
+}
+function findRepoFolder(tree, path) {
+  if (!path) return tree;
+  for (const folder of tree.folders) {
+    if (folder.path === path) return folder;
+    const nested = findRepoFolder(folder, path);
+    if (nested) return nested;
+  }
+  return null;
 }
 function renderMapLegend() {
   const items = [
