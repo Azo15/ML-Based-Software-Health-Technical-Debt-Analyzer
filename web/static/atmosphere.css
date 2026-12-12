@@ -557,6 +557,18 @@ button.map-file:hover {
 .map-file-meta {
   color: #a3bcb0;
 }
+.file-inspector {
+  background: #0c2118;
+  border-color: #8fd6aa3d;
+  color: #e2f3eb;
+}
+.file-inspector .finding {
+  background: #10291d;
+  border: 1px solid #8fd6aa24;
+}
+.file-inspector .finding-evidence {
+  color: #a3bcb0;
+}
 .diff-item {
   background: #0b2017b8;
   border-color: #8fd6aa2b;
