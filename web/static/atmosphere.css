@@ -502,6 +502,15 @@ input:focus,
   border-color: #8fd6aa45;
   background: #0b201766;
 }
+.map-legend-item {
+  border-color: #8fd6aa26;
+}
+.map-rule-icon {
+  color: currentColor;
+}
+.map-folder-rule-count {
+  border-color: #8fd6aa26;
+}
 .map-file {
   background: #10251b;
   border-color: #8fd6aa26;

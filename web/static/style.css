@@ -1100,6 +1100,22 @@ progress {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-rule-icon {
+  display: inline-grid;
+  min-width: 14px;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.map-folder-rule-count {
+  font-size: 10px;
+}
 .map-folder-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

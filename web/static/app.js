@@ -1551,17 +1551,23 @@ function findRepoFolder(tree, path) {
 }
 function renderMapLegend() {
   const items = [
-    ["rule-complex_function", "Karmaşık fonksiyon"],
-    ["rule-large_file", "Büyük dosya"],
-    ["rule-dense_expressions", "Yoğun ifadeler"],
-    ["rule-clean", "Bulgu yok"],
-    ["map-skipped-badge", "Atlandı (analiz edilmedi)"],
+    ["rule-complex_function", "⚡", "Karmaşık fonksiyon"],
+    ["rule-large_file", "▤", "Büyük dosya"],
+    ["rule-dense_expressions", "◇", "Yoğun ifadeler"],
+    ["rule-clean", "✓", "Bulgu yok"],
+    ["map-skipped-badge", "–", "Atlandı · analiz edilmedi"],
   ];
   $("map-legend").replaceChildren();
-  for (const [cls, label] of items) {
+  for (const [cls, icon, label] of items) {
     const badge = document.createElement("span");
-    badge.className = `rule-badge ${cls}`;
-    badge.textContent = label;
+    badge.className = `rule-badge map-legend-item ${cls}`;
+    const mark = document.createElement("span");
+    mark.className = "map-rule-icon";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = icon;
+    const textLabel = document.createElement("span");
+    textLabel.textContent = label;
+    badge.append(mark, textLabel);
     $("map-legend").append(badge);
   }
 }
@@ -1615,7 +1621,18 @@ function renderMapFileEntry(entry) {
     for (const finding of findings) {
       const badge = document.createElement("span");
       badge.className = `rule-badge rule-${finding.rule}`;
-      badge.textContent = ruleLabel(finding.rule);
+      const icon = document.createElement("span");
+      icon.className = "map-rule-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent =
+        finding.rule === "complex_function"
+          ? "⚡"
+          : finding.rule === "large_file"
+            ? "▤"
+            : "◇";
+      const label = document.createElement("span");
+      label.textContent = ruleLabel(finding.rule);
+      badge.append(icon, label);
       badges.append(badge);
     }
   }
@@ -1640,7 +1657,7 @@ function renderMapFolder(folder, depth, expandAll) {
   stats.className = "map-folder-stats";
   const fileStat = document.createElement("span");
   fileStat.className = "meta-chip";
-  fileStat.textContent = `${folder.analyzedCount} dosya`;
+  fileStat.textContent = `${folder.analyzedCount} analiz · ${folder.totalFileCount} öğe`;
   stats.append(fileStat);
   if (folder.skippedCount > 0) {
     const skipStat = document.createElement("span");
@@ -1654,14 +1671,23 @@ function renderMapFolder(folder, depth, expandAll) {
       folder.findingCount > 0
         ? "rule-badge rule-complex_function"
         : "rule-badge rule-clean";
-    findingStat.textContent =
-      folder.findingCount > 0 ? `${folder.findingCount} bulgu` : "Bulgu yok";
+    findingStat.textContent = folder.findingCount > 0
+      ? `${folder.findingCount} bulgu · ${folder.findingsFilesCount} dosyada`
+      : "Bulgu yok";
     stats.append(findingStat);
   } else {
     const unanalyzedStat = document.createElement("span");
     unanalyzedStat.className = "rule-badge map-skipped-badge";
     unanalyzedStat.textContent = "Analiz edilmedi";
     stats.append(unanalyzedStat);
+  }
+  for (const [rule, count] of Object.entries(folder.findingsByRule).sort(
+    ([left], [right]) => left.localeCompare(right, "en"),
+  )) {
+    const ruleStat = document.createElement("span");
+    ruleStat.className = `rule-badge rule-${rule} map-folder-rule-count`;
+    ruleStat.textContent = `${ruleLabel(rule)} · ${count}`;
+    stats.append(ruleStat);
   }
   summary.append(titleWrap, stats);
   const children = document.createElement("div");
