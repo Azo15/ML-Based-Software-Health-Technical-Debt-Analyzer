@@ -482,6 +482,26 @@ input:focus,
 .map-folder-name {
   color: #e2f3eb;
 }
+.map-location {
+  color: #a3bcb0;
+}
+.map-crumb-current {
+  color: #e2f3eb;
+}
+.map-folder-focus {
+  color: #b7d6c5;
+  border-color: #8fd6aa30;
+}
+.map-folder-focus:hover:not(:disabled) {
+  color: #ecfff3;
+  border-color: #7ee8ab70;
+  background: #71d79912;
+}
+.map-empty-state {
+  color: #b7d6c5;
+  border-color: #8fd6aa45;
+  background: #0b201766;
+}
 .map-file {
   background: #10251b;
   border-color: #8fd6aa26;

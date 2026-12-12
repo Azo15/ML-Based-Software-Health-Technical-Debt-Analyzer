@@ -1065,6 +1065,68 @@ progress {
   gap: 8px;
   flex-wrap: wrap;
 }
+.map-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.map-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.map-crumb {
+  border: 0;
+  padding: 3px 2px;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+.map-crumb-separator {
+  color: var(--muted);
+}
+.map-crumb-current {
+  color: var(--ink);
+  font-weight: 650;
+}
+.map-location-stats {
+  margin-left: 5px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.map-folder-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+}
+.map-folder-item > .map-folder {
+  min-width: 0;
+}
+.map-folder-focus {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.map-empty-state {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+}
 .map-skipped-badge {
   background: #ecebe4;
   color: #55575d;

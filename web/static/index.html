@@ -451,6 +451,11 @@ yield { stage: "analyzing" }
           <div id="repo-map-view" class="repo-map-view" hidden>
             <div class="map-toolbar">
               <div id="map-legend" class="map-legend" aria-label="Harita göstergesi"></div>
+              <nav class="map-location" aria-label="Harita klasör konumu">
+                <button id="map-root-button" class="map-crumb" type="button">Tüm depo</button>
+                <span id="map-breadcrumb" class="map-breadcrumb"></span>
+                <span id="map-location-stats" class="map-location-stats" aria-live="polite"></span>
+              </nav>
               <div class="map-actions">
                 <label class="filter-toggle"
                   ><input id="include-skipped-map" type="checkbox" checked />

@@ -1056,6 +1056,7 @@ async function openComparison(jobA, jobB) {
 function renderReport(report, job) {
   files = report.files || [];
   skippedFiles = report.skipped_files || [];
+  focusedMapPath = "";
   $("results").hidden = false;
   document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
   document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
@@ -1672,20 +1673,83 @@ function renderMapFolder(folder, depth, expandAll) {
     children.append(renderMapFileEntry(entry));
   }
   details.append(summary, children);
-  return details;
+  const item = document.createElement("div");
+  item.className = "map-folder-item";
+  const focusButton = document.createElement("button");
+  focusButton.type = "button";
+  focusButton.className = "map-folder-focus";
+  focusButton.textContent = "Odaklan";
+  focusButton.setAttribute("aria-label", `${folder.name} klasörüne odaklan`);
+  focusButton.addEventListener("click", () => focusMapFolder(folder.path));
+  item.append(details, focusButton);
+  return item;
+}
+function renderMapBreadcrumb() {
+  const breadcrumb = $("map-breadcrumb");
+  breadcrumb.replaceChildren();
+  const parts = focusedMapPath.split("/").filter(Boolean);
+  const pathParts = [];
+  for (let index = 0; index < parts.length; index += 1) {
+    pathParts.push(parts[index]);
+    const separator = document.createElement("span");
+    separator.className = "map-crumb-separator";
+    separator.setAttribute("aria-hidden", "true");
+    separator.textContent = "/";
+    breadcrumb.append(separator);
+    const path = pathParts.join("/");
+    if (index === parts.length - 1) {
+      const current = document.createElement("span");
+      current.className = "map-crumb-current";
+      current.setAttribute("aria-current", "location");
+      current.textContent = parts[index];
+      breadcrumb.append(current);
+    } else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "map-crumb";
+      button.textContent = parts[index];
+      button.addEventListener("click", () => focusMapFolder(path));
+      breadcrumb.append(button);
+    }
+  }
+  $("map-root-button").disabled = !focusedMapPath;
+}
+function focusMapFolder(path) {
+  focusedMapPath = path;
+  renderFiles();
+  if (activeView === "map") $("map-root-button").focus();
 }
 function renderRepoMap(analyzedFiles, skippedList, { expandAll = false } = {}) {
   renderMapLegend();
   const tree = buildRepoTree(analyzedFiles, skippedList);
+  const focusedFolder = focusedMapPath
+    ? findRepoFolder(tree, focusedMapPath)
+    : tree;
+  renderMapBreadcrumb();
+  const folder = focusedFolder || { folders: [], files: [] };
+  const totalFiles = folder.totalFileCount || 0;
+  const totalFindings = folder.findingCount || 0;
+  text(
+    "map-location-stats",
+    `${totalFiles} eşleşen öğe · ${totalFindings} bulgu`,
+  );
   const container = $("repo-map-tree");
   container.replaceChildren();
-  for (const folder of tree.folders) {
-    container.append(renderMapFolder(folder, 0, expandAll));
+  if (!focusedFolder) {
+    const empty = document.createElement("p");
+    empty.className = "map-empty-state";
+    empty.textContent = "Bu klasörde etkin arama ve filtrelerle eşleşen öğe yok.";
+    container.append(empty);
+    return;
   }
-  for (const entry of tree.files) {
+  for (const childFolder of folder.folders) {
+    container.append(renderMapFolder(childFolder, 0, expandAll));
+  }
+  for (const entry of folder.files) {
     container.append(renderMapFileEntry(entry));
   }
 }
+$("map-root-button").addEventListener("click", () => focusMapFolder(""));
 function setFilesView(view) {
   activeView = view === "map" ? "map" : "list";
   $("view-list").setAttribute("aria-selected", String(activeView === "list"));
