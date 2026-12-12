@@ -186,6 +186,7 @@ visibleFiles = [],
   activeFileIndex = -1,
   skippedFiles = [],
   activeView = "list",
+  focusedMapPath = "",
   lastJobs = [],
   compareMode = false,
   compareSelection = [];
@@ -1055,6 +1056,7 @@ async function openComparison(jobA, jobB) {
 function renderReport(report, job) {
   files = report.files || [];
   skippedFiles = report.skipped_files || [];
+  focusedMapPath = "";
   $("results").hidden = false;
   document.querySelector("[data-workspace-target='results']")?.removeAttribute("hidden");
   document.querySelector("[data-workspace-target='files-section']")?.removeAttribute("hidden");
@@ -1189,6 +1191,8 @@ function renderFiles() {
   const findingsOnly = $("findings-only").checked;
   const ruleFilter = $("rule-filter").value;
   const sort = $("file-sort").value;
+  $("map-search").value = $("search").value;
+  $("map-rule-filter").value = ruleFilter;
   const selected = files.filter((file) => {
     const fileFindings = file.result.maintainability_findings;
     if (!matchesSearch(file, query)) return false;
@@ -1249,6 +1253,7 @@ function renderFiles() {
   });
   $("clear-filters").hidden =
     !query && !findingsOnly && ruleFilter === "all" && sort === "original";
+  $("map-clear-filters").hidden = !query && !findingsOnly && ruleFilter === "all";
   const skippedSuffix =
     activeView === "map" && filteredSkipped.length > 0
       ? ` (+${filteredSkipped.length} atlanan)`
@@ -1452,8 +1457,10 @@ function createTreeNode(name, path) {
     files: [],
     analyzedCount: 0,
     skippedCount: 0,
+    totalFileCount: 0,
     findingCount: 0,
     findingsFilesCount: 0,
+    findingsByRule: {},
   };
 }
 function insertIntoRepoTree(root, rawPath, entry) {
@@ -1484,20 +1491,31 @@ function finalizeRepoTree(node) {
   );
   let analyzedCount = 0;
   let skippedCount = 0;
+  let totalFileCount = 0;
   let findingCount = 0;
   let findingsFilesCount = 0;
+  const findingsByRule = {};
   for (const child of sortedFolders) {
     analyzedCount += child.analyzedCount;
     skippedCount += child.skippedCount;
+    totalFileCount += child.totalFileCount;
     findingCount += child.findingCount;
     findingsFilesCount += child.findingsFilesCount;
+    for (const [rule, count] of Object.entries(child.findingsByRule)) {
+      findingsByRule[rule] = (findingsByRule[rule] || 0) + count;
+    }
   }
   for (const fileEntry of sortedFiles) {
+    totalFileCount += 1;
     if (fileEntry.kind === "analyzed") {
       analyzedCount += 1;
-      const count = fileEntry.file.result.maintainability_findings.length;
+      const findings = fileEntry.file.result.maintainability_findings || [];
+      const count = findings.length;
       findingCount += count;
       if (count > 0) findingsFilesCount += 1;
+      for (const finding of findings) {
+        findingsByRule[finding.rule] = (findingsByRule[finding.rule] || 0) + 1;
+      }
     } else {
       skippedCount += 1;
     }
@@ -1509,8 +1527,10 @@ function finalizeRepoTree(node) {
     files: sortedFiles,
     analyzedCount,
     skippedCount,
+    totalFileCount,
     findingCount,
     findingsFilesCount,
+    findingsByRule,
   };
 }
 function buildRepoTree(analyzedFiles, skippedList) {
@@ -1523,19 +1543,34 @@ function buildRepoTree(analyzedFiles, skippedList) {
   }
   return finalizeRepoTree(root);
 }
+function findRepoFolder(tree, path) {
+  if (!path) return tree;
+  for (const folder of tree.folders) {
+    if (folder.path === path) return folder;
+    const nested = findRepoFolder(folder, path);
+    if (nested) return nested;
+  }
+  return null;
+}
 function renderMapLegend() {
   const items = [
-    ["rule-complex_function", "Karmaşık fonksiyon"],
-    ["rule-large_file", "Büyük dosya"],
-    ["rule-dense_expressions", "Yoğun ifadeler"],
-    ["rule-clean", "Bulgu yok"],
-    ["map-skipped-badge", "Atlandı (analiz edilmedi)"],
+    ["rule-complex_function", "⚡", "Karmaşık fonksiyon"],
+    ["rule-large_file", "▤", "Büyük dosya"],
+    ["rule-dense_expressions", "◇", "Yoğun ifadeler"],
+    ["rule-clean", "✓", "Bulgu yok"],
+    ["map-skipped-badge", "–", "Atlandı · analiz edilmedi"],
   ];
   $("map-legend").replaceChildren();
-  for (const [cls, label] of items) {
+  for (const [cls, icon, label] of items) {
     const badge = document.createElement("span");
-    badge.className = `rule-badge ${cls}`;
-    badge.textContent = label;
+    badge.className = `rule-badge map-legend-item ${cls}`;
+    const mark = document.createElement("span");
+    mark.className = "map-rule-icon";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = icon;
+    const textLabel = document.createElement("span");
+    textLabel.textContent = label;
+    badge.append(mark, textLabel);
     $("map-legend").append(badge);
   }
 }
@@ -1589,7 +1624,18 @@ function renderMapFileEntry(entry) {
     for (const finding of findings) {
       const badge = document.createElement("span");
       badge.className = `rule-badge rule-${finding.rule}`;
-      badge.textContent = ruleLabel(finding.rule);
+      const icon = document.createElement("span");
+      icon.className = "map-rule-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent =
+        finding.rule === "complex_function"
+          ? "⚡"
+          : finding.rule === "large_file"
+            ? "▤"
+            : "◇";
+      const label = document.createElement("span");
+      label.textContent = ruleLabel(finding.rule);
+      badge.append(icon, label);
       badges.append(badge);
     }
   }
@@ -1614,7 +1660,7 @@ function renderMapFolder(folder, depth, expandAll) {
   stats.className = "map-folder-stats";
   const fileStat = document.createElement("span");
   fileStat.className = "meta-chip";
-  fileStat.textContent = `${folder.analyzedCount} dosya`;
+  fileStat.textContent = `${folder.analyzedCount} analiz · ${folder.totalFileCount} öğe`;
   stats.append(fileStat);
   if (folder.skippedCount > 0) {
     const skipStat = document.createElement("span");
@@ -1628,14 +1674,23 @@ function renderMapFolder(folder, depth, expandAll) {
       folder.findingCount > 0
         ? "rule-badge rule-complex_function"
         : "rule-badge rule-clean";
-    findingStat.textContent =
-      folder.findingCount > 0 ? `${folder.findingCount} bulgu` : "Bulgu yok";
+    findingStat.textContent = folder.findingCount > 0
+      ? `${folder.findingCount} bulgu · ${folder.findingsFilesCount} dosyada`
+      : "Bulgu yok";
     stats.append(findingStat);
   } else {
     const unanalyzedStat = document.createElement("span");
     unanalyzedStat.className = "rule-badge map-skipped-badge";
     unanalyzedStat.textContent = "Analiz edilmedi";
     stats.append(unanalyzedStat);
+  }
+  for (const [rule, count] of Object.entries(folder.findingsByRule).sort(
+    ([left], [right]) => left.localeCompare(right, "en"),
+  )) {
+    const ruleStat = document.createElement("span");
+    ruleStat.className = `rule-badge rule-${rule} map-folder-rule-count`;
+    ruleStat.textContent = `${ruleLabel(rule)} · ${count}`;
+    stats.append(ruleStat);
   }
   summary.append(titleWrap, stats);
   const children = document.createElement("div");
@@ -1647,20 +1702,85 @@ function renderMapFolder(folder, depth, expandAll) {
     children.append(renderMapFileEntry(entry));
   }
   details.append(summary, children);
-  return details;
+  const item = document.createElement("div");
+  item.className = "map-folder-item";
+  const focusButton = document.createElement("button");
+  focusButton.type = "button";
+  focusButton.className = "map-folder-focus";
+  focusButton.textContent = "Odaklan";
+  focusButton.setAttribute("aria-label", `${folder.name} klasörüne odaklan`);
+  focusButton.title = folder.path;
+  focusButton.addEventListener("click", () => focusMapFolder(folder.path));
+  item.append(details, focusButton);
+  return item;
+}
+function renderMapBreadcrumb() {
+  const breadcrumb = $("map-breadcrumb");
+  breadcrumb.replaceChildren();
+  const parts = focusedMapPath.split("/").filter(Boolean);
+  const pathParts = [];
+  for (let index = 0; index < parts.length; index += 1) {
+    pathParts.push(parts[index]);
+    const separator = document.createElement("span");
+    separator.className = "map-crumb-separator";
+    separator.setAttribute("aria-hidden", "true");
+    separator.textContent = "/";
+    breadcrumb.append(separator);
+    const path = pathParts.join("/");
+    if (index === parts.length - 1) {
+      const current = document.createElement("span");
+      current.className = "map-crumb-current";
+      current.setAttribute("aria-current", "location");
+      current.textContent = parts[index];
+      breadcrumb.append(current);
+    } else {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "map-crumb";
+      button.textContent = parts[index];
+      button.addEventListener("click", () => focusMapFolder(path));
+      breadcrumb.append(button);
+    }
+  }
+  $("map-root-button").disabled = !focusedMapPath;
+}
+function focusMapFolder(path) {
+  focusedMapPath = path;
+  renderFiles();
+  if (activeView === "map") $("map-root-button").focus();
 }
 function renderRepoMap(analyzedFiles, skippedList, { expandAll = false } = {}) {
   renderMapLegend();
   const tree = buildRepoTree(analyzedFiles, skippedList);
+  const focusedFolder = focusedMapPath
+    ? findRepoFolder(tree, focusedMapPath)
+    : tree;
+  renderMapBreadcrumb();
+  const folder = focusedFolder || { folders: [], files: [] };
+  const analyzedCount = folder.analyzedCount || 0;
+  const skippedCount = folder.skippedCount || 0;
+  const totalFindings = folder.findingCount || 0;
+  text(
+    "map-location-stats",
+    `${analyzedCount} incelendi · ${skippedCount} atlandı · ${totalFindings} bulgu`,
+  );
   const container = $("repo-map-tree");
   container.replaceChildren();
-  for (const folder of tree.folders) {
-    container.append(renderMapFolder(folder, 0, expandAll));
+  if (!focusedFolder) {
+    const empty = document.createElement("p");
+    empty.className = "map-empty-state";
+    empty.textContent = "Bu klasörde etkin arama ve filtrelerle eşleşen öğe yok.";
+    container.append(empty);
+    return;
   }
-  for (const entry of tree.files) {
+  for (const childFolder of folder.folders) {
+    container.append(renderMapFolder(childFolder, 0, expandAll));
+  }
+  for (const entry of folder.files) {
     container.append(renderMapFileEntry(entry));
   }
 }
+$("map-root-button").addEventListener("click", () => focusMapFolder(""));
 function setFilesView(view) {
   activeView = view === "map" ? "map" : "list";
   $("view-list").setAttribute("aria-selected", String(activeView === "list"));
@@ -1674,6 +1794,22 @@ function setFilesView(view) {
 $("view-list").addEventListener("click", () => setFilesView("list"));
 $("view-map").addEventListener("click", () => setFilesView("map"));
 $("include-skipped-map").addEventListener("change", renderFiles);
+$("map-search").addEventListener("input", () => {
+  $("search").value = $("map-search").value;
+  renderFiles();
+});
+$("map-rule-filter").addEventListener("change", () => {
+  $("rule-filter").value = $("map-rule-filter").value;
+  renderFiles();
+});
+$("map-clear-filters").addEventListener("click", () => {
+  $("search").value = "";
+  $("findings-only").checked = false;
+  $("rule-filter").value = "all";
+  $("file-sort").value = "original";
+  renderFiles();
+  $("map-search").focus();
+});
 $("map-expand-all").addEventListener("click", () => {
   for (const el of $("repo-map-tree").querySelectorAll("details.map-folder")) {
     el.open = true;

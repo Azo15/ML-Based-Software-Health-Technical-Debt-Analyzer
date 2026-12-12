@@ -1065,6 +1065,97 @@ progress {
   gap: 8px;
   flex-wrap: wrap;
 }
+.map-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.map-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.map-crumb {
+  border: 0;
+  padding: 3px 2px;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+.map-crumb-separator {
+  color: var(--muted);
+}
+.map-crumb-current {
+  color: var(--ink);
+  font-weight: 650;
+}
+.map-location-stats {
+  margin-left: 5px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.map-controls {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.map-controls input {
+  width: min(320px, 46vw);
+}
+.map-rule-filter-label {
+  margin: 0;
+}
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-rule-icon {
+  display: inline-grid;
+  min-width: 14px;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.map-folder-rule-count {
+  font-size: 10px;
+}
+.map-folder-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+}
+.map-folder-item > .map-folder {
+  min-width: 0;
+}
+.map-folder-focus {
+  margin-top: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.map-empty-state {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+}
 .map-skipped-badge {
   background: #ecebe4;
   color: #55575d;
@@ -1313,8 +1404,36 @@ dialog {
   color: #282a30;
   box-shadow: 0 20px 80px #0b292b40;
 }
+dialog.file-inspector {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, calc(100% - 28px));
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-radius: 18px 0 0 18px;
+  padding: 28px clamp(18px, 4vw, 34px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: inspector-enter 180ms ease-out;
+}
+@keyframes inspector-enter {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 dialog::backdrop {
   background: #191b2070;
+}
+.file-inspector::backdrop {
+  backdrop-filter: blur(3px);
 }
 .dialog-top {
   display: flex;
@@ -1593,6 +1712,66 @@ dialog h3 {
   .job-stage {
     padding: 10px;
   }
+  .map-toolbar {
+    align-items: stretch;
+  }
+  .map-location {
+    flex-wrap: wrap;
+  }
+  .map-location-stats {
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 5px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .map-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .map-controls input {
+    width: 100%;
+    min-width: 0;
+  }
+  .map-controls > button {
+    grid-column: 1 / -1;
+    min-height: 40px;
+  }
+  .map-actions {
+    justify-content: flex-start;
+  }
+  .map-folder-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .map-folder-focus {
+    justify-self: end;
+    min-height: 34px;
+    margin: 0 4px 2px 0;
+  }
+  dialog.file-inspector {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(88vh, 880px);
+    height: min(88dvh, 880px);
+    max-height: 92vh;
+    max-height: 92dvh;
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+    animation-name: inspector-enter-mobile;
+  }
+  @keyframes inspector-enter-mobile {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
   .progress-footer {
     grid-template-columns: minmax(0, 1fr);
     gap: 7px;
@@ -1786,6 +1965,9 @@ dialog h3 {
   }
   .recent-repository:hover {
     transform: none;
+  }
+  dialog.file-inspector {
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
