@@ -1100,6 +1100,19 @@ progress {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.map-controls {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.map-controls input {
+  width: min(320px, 46vw);
+}
+.map-rule-filter-label {
+  margin: 0;
+}
 .map-legend-item {
   display: inline-flex;
   align-items: center;

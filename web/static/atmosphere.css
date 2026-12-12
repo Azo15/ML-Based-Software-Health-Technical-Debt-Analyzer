@@ -485,6 +485,16 @@ input:focus,
 .map-location {
   color: #a3bcb0;
 }
+.map-controls input,
+.map-controls select {
+  border-color: #8fd6aa30;
+  background: #081a12;
+}
+.map-controls input:focus,
+.map-controls select:focus {
+  border-color: #7ee8ab;
+  box-shadow: 0 0 0 3px #7ee8ab20;
+}
 .map-crumb-current {
   color: #e2f3eb;
 }

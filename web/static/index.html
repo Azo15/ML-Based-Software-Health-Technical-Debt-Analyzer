@@ -456,6 +456,22 @@ yield { stage: "analyzing" }
                 <span id="map-breadcrumb" class="map-breadcrumb"></span>
                 <span id="map-location-stats" class="map-location-stats" aria-live="polite"></span>
               </nav>
+              <div class="map-controls" aria-label="Harita arama ve filtreleri">
+                <input id="map-search" type="search" aria-label="Haritada dosya veya bulgu ara" placeholder="Haritada ara…" />
+                <label class="sort-label map-rule-filter-label">
+                  Bulgu türü
+                  <select id="map-rule-filter">
+                    <option value="all">Tüm bulgular</option>
+                    <option value="complex_function">Karmaşık fonksiyon</option>
+                    <option value="large_file">Büyük dosya</option>
+                    <option value="dense_expressions">Yoğun ifadeler</option>
+                    <option value="none">Bulgusuz dosyalar</option>
+                  </select>
+                </label>
+                <button id="map-clear-filters" class="clear-filters" type="button" hidden>
+                  Filtreleri sıfırla
+                </button>
+              </div>
               <div class="map-actions">
                 <label class="filter-toggle"
                   ><input id="include-skipped-map" type="checkbox" checked />

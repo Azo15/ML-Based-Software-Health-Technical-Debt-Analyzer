@@ -1191,6 +1191,8 @@ function renderFiles() {
   const findingsOnly = $("findings-only").checked;
   const ruleFilter = $("rule-filter").value;
   const sort = $("file-sort").value;
+  $("map-search").value = $("search").value;
+  $("map-rule-filter").value = ruleFilter;
   const selected = files.filter((file) => {
     const fileFindings = file.result.maintainability_findings;
     if (!matchesSearch(file, query)) return false;
@@ -1251,6 +1253,7 @@ function renderFiles() {
   });
   $("clear-filters").hidden =
     !query && !findingsOnly && ruleFilter === "all" && sort === "original";
+  $("map-clear-filters").hidden = !query && !findingsOnly && ruleFilter === "all";
   const skippedSuffix =
     activeView === "map" && filteredSkipped.length > 0
       ? ` (+${filteredSkipped.length} atlanan)`
@@ -1789,6 +1792,22 @@ function setFilesView(view) {
 $("view-list").addEventListener("click", () => setFilesView("list"));
 $("view-map").addEventListener("click", () => setFilesView("map"));
 $("include-skipped-map").addEventListener("change", renderFiles);
+$("map-search").addEventListener("input", () => {
+  $("search").value = $("map-search").value;
+  renderFiles();
+});
+$("map-rule-filter").addEventListener("change", () => {
+  $("rule-filter").value = $("map-rule-filter").value;
+  renderFiles();
+});
+$("map-clear-filters").addEventListener("click", () => {
+  $("search").value = "";
+  $("findings-only").checked = false;
+  $("rule-filter").value = "all";
+  $("file-sort").value = "original";
+  renderFiles();
+  $("map-search").focus();
+});
 $("map-expand-all").addEventListener("click", () => {
   for (const el of $("repo-map-tree").querySelectorAll("details.map-folder")) {
     el.open = true;
