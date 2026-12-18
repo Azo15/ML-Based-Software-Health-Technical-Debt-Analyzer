@@ -839,6 +839,29 @@ function formatDeltaValue(delta, decimals = 1) {
     ? { text: `+${formatted}`, cls: "delta-up" }
     : { text: formatted, cls: "delta-down" };
 }
+function renderMetricComparison(item) {
+  const visual = document.createElement("div");
+  visual.className = "metric-comparison";
+  const values = [item.olderValue, item.newerValue];
+  const maximum = Math.max(0, ...values.filter((value) => Number.isFinite(value)));
+  for (const [index, value] of values.entries()) {
+    const row = document.createElement("div");
+    row.className = "metric-comparison-row";
+    const label = document.createElement("span");
+    label.textContent = index === 0 ? "Önce" : "Sonra";
+    const track = document.createElement("span");
+    track.className = "metric-comparison-track";
+    const fill = document.createElement("span");
+    fill.className = index === 0 ? "metric-before" : "metric-after";
+    fill.style.width = `${maximum && Number.isFinite(value) ? Math.max(0, value / maximum * 100) : 0}%`;
+    track.append(fill);
+    const number = document.createElement("span");
+    number.textContent = formatMetricValue(value, item.decimals);
+    row.append(label, track, number);
+    visual.append(row);
+  }
+  return visual;
+}
 function renderDiffFindingList(containerId, items, emptyMessage) {
   const container = $(containerId);
   container.replaceChildren();
@@ -910,6 +933,7 @@ function renderPersistingFindings(items) {
     const tdMetric = document.createElement("td");
     tdMetric.dataset.label = "İlgili metrik";
     tdMetric.textContent = item.metricLabel;
+    tdMetric.append(renderMetricComparison(item));
 
     const tdOld = document.createElement("td");
     tdOld.dataset.label = "Önceki";
