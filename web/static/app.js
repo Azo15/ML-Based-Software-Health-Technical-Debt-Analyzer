@@ -812,7 +812,14 @@ function renderCompareDateCard(label, job, report) {
   }
   parts.push(`İncelenen: ${(report.files || []).length} dosya`);
   meta.textContent = parts.join(" · ");
-  card.append(eyebrow, time, meta);
+  const counts = document.createElement("div");
+  counts.className = "compare-date-counts";
+  const findings = (report.files || []).reduce(
+    (total, file) => total + (file.result?.maintainability_findings || []).length,
+    0,
+  );
+  counts.textContent = `${findings} bulgu · ${(report.skipped_files || []).length} atlanan`;
+  card.append(eyebrow, time, meta, counts);
   return card;
 }
 function formatMetricValue(value, decimals = 1) {
