@@ -512,12 +512,41 @@ yield { stage: "analyzing" }
             <p id="compare-repo-path" class="muted"></p>
           </div>
           <div class="downloads">
+            <button id="compare-print" class="secondary" type="button">Yazdır</button>
             <button id="compare-close" class="secondary" type="button">
               Tekli görünüme dön
             </button>
           </div>
         </div>
         <div id="compare-dates" class="compare-dates-grid" data-scroll-reveal></div>
+        <nav class="compare-nav" aria-label="Karşılaştırma bölümleri">
+          <a href="#cmp-added-title">Yeni</a>
+          <a href="#cmp-removed-title">Kaybolan</a>
+          <a href="#cmp-persisting-title">Devam eden</a>
+          <a href="#cmp-unmatched-title">Eşleşmeyen</a>
+        </nav>
+        <div class="card compare-filters">
+          <label>Dosya veya bulgu ara
+            <input id="compare-search" type="search" placeholder="Dosya yolu veya bulgu türü">
+          </label>
+          <label>Bulgu türü
+            <select id="compare-rule">
+              <option value="all">Tüm türler</option>
+              <option value="complex_function">Karmaşık fonksiyon</option>
+              <option value="large_file">Büyük dosya</option>
+              <option value="dense_expressions">Yoğun ifadeler</option>
+            </select>
+          </label>
+          <label>Eşleşmeyen dosyalar
+            <select id="compare-side">
+              <option value="all">Tüm durumlar</option>
+              <option value="older">Yalnızca önceki</option>
+              <option value="newer">Yalnızca yeni</option>
+            </select>
+          </label>
+          <p id="compare-filter-count" aria-live="polite"></p>
+          <button id="compare-reset" class="secondary" type="button">Filtreleri sıfırla</button>
+        </div>
         <div id="compare-warnings" class="warnings-list" hidden aria-live="polite"></div>
         <div class="stats compare-stats" data-scroll-reveal>
           <div class="card stat">

@@ -108,6 +108,9 @@ function compareReports(olderReport, newerReport, olderJob, newerJob) {
       unmatchedFiles.push({
         path,
         presentIn: newFile ? "newer" : "older",
+        otherStatus: (newFile ? olderSkipped : newerSkipped).has(path)
+          ? "skipped"
+          : "absent",
         skippedReason: newFile
           ? olderSkipped.get(path)?.reason || null
           : newerSkipped.get(path)?.reason || null,
@@ -812,7 +815,14 @@ function renderCompareDateCard(label, job, report) {
   }
   parts.push(`İncelenen: ${(report.files || []).length} dosya`);
   meta.textContent = parts.join(" · ");
-  card.append(eyebrow, time, meta);
+  const counts = document.createElement("div");
+  counts.className = "compare-date-counts";
+  const findings = (report.files || []).reduce(
+    (total, file) => total + (file.result?.maintainability_findings || []).length,
+    0,
+  );
+  counts.textContent = `${findings} bulgu · ${(report.skipped_files || []).length} atlanan`;
+  card.append(eyebrow, time, meta, counts);
   return card;
 }
 function formatMetricValue(value, decimals = 1) {
@@ -831,6 +841,29 @@ function formatDeltaValue(delta, decimals = 1) {
   return delta > 0
     ? { text: `+${formatted}`, cls: "delta-up" }
     : { text: formatted, cls: "delta-down" };
+}
+function renderMetricComparison(item) {
+  const visual = document.createElement("div");
+  visual.className = "metric-comparison";
+  const values = [item.olderValue, item.newerValue];
+  const maximum = Math.max(0, ...values.filter((value) => Number.isFinite(value)));
+  for (const [index, value] of values.entries()) {
+    const row = document.createElement("div");
+    row.className = "metric-comparison-row";
+    const label = document.createElement("span");
+    label.textContent = index === 0 ? "Önce" : "Sonra";
+    const track = document.createElement("span");
+    track.className = "metric-comparison-track";
+    const fill = document.createElement("span");
+    fill.className = index === 0 ? "metric-before" : "metric-after";
+    fill.style.width = `${maximum && Number.isFinite(value) ? Math.max(0, value / maximum * 100) : 0}%`;
+    track.append(fill);
+    const number = document.createElement("span");
+    number.textContent = formatMetricValue(value, item.decimals);
+    row.append(label, track, number);
+    visual.append(row);
+  }
+  return visual;
 }
 function renderDiffFindingList(containerId, items, emptyMessage) {
   const container = $(containerId);
@@ -903,6 +936,7 @@ function renderPersistingFindings(items) {
     const tdMetric = document.createElement("td");
     tdMetric.dataset.label = "İlgili metrik";
     tdMetric.textContent = item.metricLabel;
+    tdMetric.append(renderMetricComparison(item));
 
     const tdOld = document.createElement("td");
     tdOld.dataset.label = "Önceki";
@@ -944,7 +978,7 @@ function renderUnmatchedFiles(items) {
     path.textContent = item.path;
     const badge = document.createElement("span");
     badge.className = "unmatched-badge";
-    badge.textContent = "Karşılaştırılamıyor";
+    badge.textContent = item.otherStatus === "skipped" ? "Diğer raporda atlandı" : "Diğer raporda yok";
     top.append(path, badge);
     const reason = document.createElement("p");
     reason.className = "diff-reason";
@@ -959,6 +993,34 @@ function renderUnmatchedFiles(items) {
     card.append(top, reason);
     container.append(card);
   }
+}
+let currentComparison = null;
+function renderComparisonItems() {
+  if (!currentComparison) return;
+  const query = $("compare-search").value.trim().toLocaleLowerCase("tr");
+  const rule = $("compare-rule").value;
+  const side = $("compare-side").value;
+  const matches = (item) =>
+    (!query || `${item.path} ${item.rule || ""} ${ruleLabel(item.rule || "")}`.toLocaleLowerCase("tr").includes(query)) &&
+    (rule === "all" || item.rule === rule);
+  const added = currentComparison.addedFindings.filter(matches);
+  const removed = currentComparison.removedFindings.filter(matches);
+  const persisting = currentComparison.persistingFindings.filter(matches);
+  const unmatched = currentComparison.unmatchedFiles.filter((item) =>
+    (!query || item.path.toLocaleLowerCase("tr").includes(query)) &&
+    (side === "all" || item.presentIn === side) &&
+    (rule === "all" || indexFindingsByRule(item.file).has(rule)),
+  );
+  text("compare-filter-count", `${added.length + removed.length + persisting.length} bulgu · ${unmatched.length} eşleşmeyen dosya`);
+  renderDiffFindingList("cmp-added-list", added, "Gösterilecek yeni bulgu yok.");
+  renderDiffFindingList("cmp-removed-list", removed, "Gösterilecek kaybolan bulgu yok.");
+  renderPersistingFindings(persisting);
+  renderUnmatchedFiles(unmatched);
+}
+function resetComparisonFilters() {
+  $("compare-search").value = "";
+  $("compare-rule").value = "all";
+  $("compare-side").value = "all";
 }
 function renderComparison(diff) {
   $("welcome").hidden = true;
@@ -1019,19 +1081,18 @@ function renderComparison(diff) {
   text("cmp-persisting-count", diff.persistingFindings.length);
   text("cmp-unmatched-count", diff.unmatchedFiles.length);
 
-  renderDiffFindingList(
-    "cmp-added-list",
-    diff.addedFindings,
-    "Eşleşen dosyalarda yeni ortaya çıkan bulgu yok.",
-  );
-  renderDiffFindingList(
-    "cmp-removed-list",
-    diff.removedFindings,
-    "Önceki rapora göre artık görünmeyen bulgu yok.",
-  );
-  renderPersistingFindings(diff.persistingFindings);
-  renderUnmatchedFiles(diff.unmatchedFiles);
+  currentComparison = diff;
+  resetComparisonFilters();
+  renderComparisonItems();
 }
+$("compare-search").addEventListener("input", renderComparisonItems);
+$("compare-rule").addEventListener("change", renderComparisonItems);
+$("compare-side").addEventListener("change", renderComparisonItems);
+$("compare-reset").addEventListener("click", () => {
+  resetComparisonFilters();
+  renderComparisonItems();
+});
+$("compare-print").addEventListener("click", () => window.print());
 async function openComparison(jobA, jobB) {
   const ordered = [jobA, jobB].sort(
     (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime(),

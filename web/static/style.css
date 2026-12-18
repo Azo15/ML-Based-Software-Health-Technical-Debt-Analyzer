@@ -1538,6 +1538,122 @@ dialog h3 {
 .compare-date-card strong {
   font-size: 15px;
 }
+.compare-date-counts {
+  color: var(--accent, #62d9a1);
+  font-size: 13px;
+  font-weight: 650;
+}
+.compare-nav,
+.compare-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+}
+.compare-nav a {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: inherit;
+  text-decoration: none;
+}
+.compare-nav a:hover,
+.compare-nav a:focus-visible {
+  border-color: var(--accent, #62d9a1);
+}
+.compare-filters {
+  padding: 16px;
+  align-items: end;
+}
+.compare-filters label {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 160px;
+}
+.compare-filters input,
+.compare-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.compare-filters p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.metric-comparison {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  min-width: 155px;
+  font-size: 11px;
+}
+.metric-comparison-row {
+  display: grid;
+  grid-template-columns: 34px minmax(40px, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.metric-comparison-track {
+  display: block;
+  height: 6px;
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.metric-comparison-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.metric-before { background: #84979a; }
+.metric-after { background: #43b887; }
+@media print {
+  main > :not(#compare-view) {
+    display: none !important;
+  }
+  body, main, #compare-view, .compare-section, .compare-date-card,
+  .compare-stats .card, .diff-item {
+    background: white !important;
+    color: #171717 !important;
+    box-shadow: none !important;
+  }
+  .sidebar, .topbar, .compare-nav, .compare-filters,
+  #compare-view .downloads, footer, .scroll-flow-nav {
+    display: none !important;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  #compare-view [data-scroll-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+  .compare-section, .table-wrap {
+    overflow: visible !important;
+  }
+  .diff-item, .persisting-table tr, .compare-date-card {
+    break-inside: avoid;
+  }
+  .metric-comparison-track span {
+    print-color-adjust: exact;
+  }
+}
+@media screen and (max-width: 700px) {
+  .compare-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compare-nav a {
+    padding: 9px 12px;
+  }
+  .metric-comparison {
+    min-width: 0;
+  }
+}
 .compare-stats {
   margin-top: 16px;
 }
