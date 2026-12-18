@@ -991,6 +991,34 @@ function renderUnmatchedFiles(items) {
     container.append(card);
   }
 }
+let currentComparison = null;
+function renderComparisonItems() {
+  if (!currentComparison) return;
+  const query = $("compare-search").value.trim().toLocaleLowerCase("tr");
+  const rule = $("compare-rule").value;
+  const side = $("compare-side").value;
+  const matches = (item) =>
+    (!query || `${item.path} ${item.rule || ""} ${ruleLabel(item.rule || "")}`.toLocaleLowerCase("tr").includes(query)) &&
+    (rule === "all" || item.rule === rule);
+  const added = currentComparison.addedFindings.filter(matches);
+  const removed = currentComparison.removedFindings.filter(matches);
+  const persisting = currentComparison.persistingFindings.filter(matches);
+  const unmatched = currentComparison.unmatchedFiles.filter((item) =>
+    (!query || item.path.toLocaleLowerCase("tr").includes(query)) &&
+    (side === "all" || item.presentIn === side) &&
+    (rule === "all" || indexFindingsByRule(item.file).has(rule)),
+  );
+  text("compare-filter-count", `${added.length + removed.length + persisting.length} bulgu · ${unmatched.length} eşleşmeyen dosya`);
+  renderDiffFindingList("cmp-added-list", added, "Gösterilecek yeni bulgu yok.");
+  renderDiffFindingList("cmp-removed-list", removed, "Gösterilecek kaybolan bulgu yok.");
+  renderPersistingFindings(persisting);
+  renderUnmatchedFiles(unmatched);
+}
+function resetComparisonFilters() {
+  $("compare-search").value = "";
+  $("compare-rule").value = "all";
+  $("compare-side").value = "all";
+}
 function renderComparison(diff) {
   $("welcome").hidden = true;
   $("job-panel").hidden = true;
@@ -1050,19 +1078,18 @@ function renderComparison(diff) {
   text("cmp-persisting-count", diff.persistingFindings.length);
   text("cmp-unmatched-count", diff.unmatchedFiles.length);
 
-  renderDiffFindingList(
-    "cmp-added-list",
-    diff.addedFindings,
-    "Eşleşen dosyalarda yeni ortaya çıkan bulgu yok.",
-  );
-  renderDiffFindingList(
-    "cmp-removed-list",
-    diff.removedFindings,
-    "Önceki rapora göre artık görünmeyen bulgu yok.",
-  );
-  renderPersistingFindings(diff.persistingFindings);
-  renderUnmatchedFiles(diff.unmatchedFiles);
+  currentComparison = diff;
+  resetComparisonFilters();
+  renderComparisonItems();
 }
+$("compare-search").addEventListener("input", renderComparisonItems);
+$("compare-rule").addEventListener("change", renderComparisonItems);
+$("compare-side").addEventListener("change", renderComparisonItems);
+$("compare-reset").addEventListener("click", () => {
+  resetComparisonFilters();
+  renderComparisonItems();
+});
+$("compare-print").addEventListener("click", () => window.print());
 async function openComparison(jobA, jobB) {
   const ordered = [jobA, jobB].sort(
     (a, b) => new Date(a.created).getTime() - new Date(b.created).getTime(),
