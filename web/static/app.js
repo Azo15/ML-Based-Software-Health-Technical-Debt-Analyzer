@@ -108,6 +108,9 @@ function compareReports(olderReport, newerReport, olderJob, newerJob) {
       unmatchedFiles.push({
         path,
         presentIn: newFile ? "newer" : "older",
+        otherStatus: (newFile ? olderSkipped : newerSkipped).has(path)
+          ? "skipped"
+          : "absent",
         skippedReason: newFile
           ? olderSkipped.get(path)?.reason || null
           : newerSkipped.get(path)?.reason || null,
@@ -975,7 +978,7 @@ function renderUnmatchedFiles(items) {
     path.textContent = item.path;
     const badge = document.createElement("span");
     badge.className = "unmatched-badge";
-    badge.textContent = "Karşılaştırılamıyor";
+    badge.textContent = item.otherStatus === "skipped" ? "Diğer raporda atlandı" : "Diğer raporda yok";
     top.append(path, badge);
     const reason = document.createElement("p");
     reason.className = "diff-reason";
