@@ -1247,6 +1247,24 @@ function renderReportWarnings(warnings) {
     container.append(item);
   }
 }
+const reviewedByReport = new Map();
+function reviewedFiles() {
+  const key = currentId || "current";
+  if (!reviewedByReport.has(key)) reviewedByReport.set(key, new Set());
+  return reviewedByReport.get(key);
+}
+function updateTriageProgress() {
+  const reviewed = reviewedFiles();
+  const count = files.filter((file) => reviewed.has(file.path)).length;
+  text("triage-progress", `${count} / ${files.length} dosya incelendi`);
+}
+function toggleReviewed(path) {
+  const reviewed = reviewedFiles();
+  if (reviewed.has(path)) reviewed.delete(path);
+  else reviewed.add(path);
+  renderFiles();
+  return reviewed.has(path);
+}
 function renderFiles() {
   const query = $("search").value.trim().toLocaleLowerCase("tr-TR");
   const findingsOnly = $("findings-only").checked;
@@ -1255,6 +1273,7 @@ function renderFiles() {
   $("map-search").value = $("search").value;
   $("map-rule-filter").value = ruleFilter;
   const selected = files.filter((file) => {
+    if ($("triage-unreviewed").checked && reviewedFiles().has(file.path)) return false;
     const fileFindings = file.result.maintainability_findings;
     if (!matchesSearch(file, query)) return false;
     if (findingsOnly && fileFindings.length === 0) return false;
@@ -1295,6 +1314,7 @@ function renderFiles() {
       return byName;
     });
   visibleFiles = selected;
+  updateTriageProgress();
   activeFileIndex = -1;
   text("visible-count", `${selected.length} / ${files.length} dosya`);
 

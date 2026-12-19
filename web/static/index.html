@@ -405,6 +405,11 @@ yield { stage: "analyzing" }
             </div>
           </div>
           <div class="file-toolbar">
+            <div class="triage-toolbar" aria-label="İnceleme ilerlemesi">
+              <strong>Dosya inceleme</strong>
+              <span id="triage-progress" role="status" aria-live="polite"></span>
+              <label class="filter-toggle"><input id="triage-unreviewed" type="checkbox"> İncelenenleri gizle</label>
+            </div>
             <label class="filter-toggle"
               ><input id="findings-only" type="checkbox" /> Yalnızca bulgulu
               dosyalar</label
