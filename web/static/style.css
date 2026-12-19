@@ -1529,6 +1529,49 @@ dialog h3 {
   gap: 14px;
   margin: 16px 0;
 }
+.triage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#triage-progress {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.triage-toolbar .filter-toggle {
+  margin-left: auto;
+}
+.triage-reviewed-badge {
+  display: inline-block;
+  margin: 5px 0 0 8px;
+  padding: 3px 8px;
+  border: 1px solid #429c73;
+  border-radius: 20px;
+  color: #42b883;
+  font-size: 11px;
+  font-weight: 650;
+}
+.triage-detail-actions {
+  margin: 12px 0 20px;
+}
+#detail-reviewed[aria-pressed="true"] {
+  border-color: #429c73;
+  color: #42b883;
+}
+#detail-findings .finding .metric-chip {
+  display: inline-block;
+  margin: 8px 0;
+}
+@media (max-width: 700px) {
+  .triage-toolbar .filter-toggle { margin-left: 0; }
+  .triage-detail-actions button { width: 100%; min-height: 44px; }
+}
 .compare-date-card {
   padding: 16px 18px;
   display: flex;
