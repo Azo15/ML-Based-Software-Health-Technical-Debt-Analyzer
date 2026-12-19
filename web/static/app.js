@@ -1448,6 +1448,10 @@ function renderFiles() {
 }
 function openFile(file, index = visibleFiles.indexOf(file)) {
   activeFileIndex = index;
+  const reviewed = reviewedFiles().has(file.path);
+  $("detail-reviewed").setAttribute("aria-pressed", String(reviewed));
+  $("detail-reviewed").textContent = reviewed ? "İncelendi · İşareti kaldır" : "İncelendi olarak işaretle";
+  $("detail-reviewed").dataset.path = file.path;
   text("detail-path", file.path);
   const m = file.metrics || {};
   const metricCards = [
@@ -1526,6 +1530,15 @@ function openFile(file, index = visibleFiles.indexOf(file)) {
   const dialog = $("file-dialog");
   if (!dialog.open) dialog.showModal();
 }
+$("detail-reviewed").addEventListener("click", () => {
+  const path = $("detail-reviewed").dataset.path;
+  const file = files.find((item) => item.path === path);
+  if (!file) return;
+  const reviewed = toggleReviewed(path);
+  $("detail-reviewed").setAttribute("aria-pressed", String(reviewed));
+  $("detail-reviewed").textContent = reviewed ? "İncelendi · İşareti kaldır" : "İncelendi olarak işaretle";
+  syncFileDialogNavigation();
+});
 function syncFileDialogNavigation() {
   const total = visibleFiles.length;
   text("detail-position", total && activeFileIndex >= 0 ? `${activeFileIndex + 1} / ${total}` : "");
