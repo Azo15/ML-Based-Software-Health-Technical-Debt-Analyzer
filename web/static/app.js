@@ -1247,6 +1247,33 @@ function renderReportWarnings(warnings) {
     container.append(item);
   }
 }
+const reviewedByReport = new Map();
+function reviewedFiles() {
+  const key = currentId || "current";
+  if (!reviewedByReport.has(key)) reviewedByReport.set(key, new Set());
+  return reviewedByReport.get(key);
+}
+function updateTriageProgress() {
+  const reviewed = reviewedFiles();
+  const count = files.filter((file) => reviewed.has(file.path)).length;
+  text("triage-progress", `${count} / ${files.length} dosya incelendi`);
+}
+function toggleReviewed(path) {
+  const reviewed = reviewedFiles();
+  if (reviewed.has(path)) reviewed.delete(path);
+  else reviewed.add(path);
+  renderFiles();
+  activeFileIndex = visibleFiles.findIndex((file) => file.path === path);
+  return reviewed.has(path);
+}
+function triagePriority(file) {
+  const findings = file.result?.maintainability_findings || [];
+  const order = ["complex_function", "large_file", "dense_expressions"];
+  return Math.min(order.length, ...findings.map((finding) => {
+    const index = order.indexOf(finding.rule);
+    return index < 0 ? order.length : index;
+  }));
+}
 function renderFiles() {
   const query = $("search").value.trim().toLocaleLowerCase("tr-TR");
   const findingsOnly = $("findings-only").checked;
@@ -1255,6 +1282,7 @@ function renderFiles() {
   $("map-search").value = $("search").value;
   $("map-rule-filter").value = ruleFilter;
   const selected = files.filter((file) => {
+    if ($("triage-unreviewed").checked && reviewedFiles().has(file.path)) return false;
     const fileFindings = file.result.maintainability_findings;
     if (!matchesSearch(file, query)) return false;
     if (findingsOnly && fileFindings.length === 0) return false;
@@ -1271,6 +1299,11 @@ function renderFiles() {
   if (sort !== "original")
     selected.sort((a, b) => {
       const byName = a.path.localeCompare(b.path, "tr");
+      if (sort === "triage") {
+        return triagePriority(a) - triagePriority(b) ||
+          b.result.maintainability_findings.length - a.result.maintainability_findings.length ||
+          b.metrics.cyclomatic_complexity_max - a.metrics.cyclomatic_complexity_max || byName;
+      }
       if (sort === "findings")
         return (
           b.result.maintainability_findings.length -
@@ -1295,6 +1328,7 @@ function renderFiles() {
       return byName;
     });
   visibleFiles = selected;
+  updateTriageProgress();
   activeFileIndex = -1;
   text("visible-count", `${selected.length} / ${files.length} dosya`);
 
@@ -1346,6 +1380,12 @@ function renderFiles() {
     button.textContent = file.path;
     button.addEventListener("click", () => openFile(file));
     pathCell.append(button);
+    if (reviewedFiles().has(file.path)) {
+      const status = document.createElement("span");
+      status.className = "triage-reviewed-badge";
+      status.textContent = "İncelendi";
+      pathCell.append(status);
+    }
 
     const typeCell = document.createElement("td");
     typeCell.dataset.label = "Bulgu türü";
@@ -1415,6 +1455,10 @@ function renderFiles() {
 }
 function openFile(file, index = visibleFiles.indexOf(file)) {
   activeFileIndex = index;
+  const reviewed = reviewedFiles().has(file.path);
+  $("detail-reviewed").setAttribute("aria-pressed", String(reviewed));
+  $("detail-reviewed").textContent = reviewed ? "İncelendi · İşareti kaldır" : "İncelendi olarak işaretle";
+  $("detail-reviewed").dataset.path = file.path;
   text("detail-path", file.path);
   const m = file.metrics || {};
   const metricCards = [
@@ -1480,7 +1524,13 @@ function openFile(file, index = visibleFiles.indexOf(file)) {
     const evidence = document.createElement("p");
     evidence.className = "finding-evidence";
     evidence.textContent = finding.reason;
-    box.append(head, suggestion, evidence);
+    const spec = ruleMetricSpec[finding.rule];
+    const metric = document.createElement("span");
+    metric.className = "metric-chip";
+    metric.textContent = spec && Number.isFinite(m[spec.key])
+      ? `${spec.label} · ${formatMetricValue(m[spec.key], spec.decimals)}`
+      : "İlgili metrik hesaplanamadı";
+    box.append(head, metric, evidence, suggestion);
     $("detail-findings").append(box);
   }
   if (!file.result.maintainability_findings.length) {
@@ -1493,6 +1543,16 @@ function openFile(file, index = visibleFiles.indexOf(file)) {
   const dialog = $("file-dialog");
   if (!dialog.open) dialog.showModal();
 }
+$("detail-reviewed").addEventListener("click", () => {
+  const path = $("detail-reviewed").dataset.path;
+  const file = files.find((item) => item.path === path);
+  if (!file) return;
+  const reviewed = toggleReviewed(path);
+  activeFileIndex = visibleFiles.indexOf(file);
+  $("detail-reviewed").setAttribute("aria-pressed", String(reviewed));
+  $("detail-reviewed").textContent = reviewed ? "İncelendi · İşareti kaldır" : "İncelendi olarak işaretle";
+  syncFileDialogNavigation();
+});
 function syncFileDialogNavigation() {
   const total = visibleFiles.length;
   text("detail-position", total && activeFileIndex >= 0 ? `${activeFileIndex + 1} / ${total}` : "");
@@ -1893,6 +1953,7 @@ $("search").addEventListener("input", renderFiles);
 $("findings-only").addEventListener("change", renderFiles);
 $("rule-filter").addEventListener("change", renderFiles);
 $("file-sort").addEventListener("change", renderFiles);
+$("triage-unreviewed").addEventListener("change", renderFiles);
 document.addEventListener("keydown", (event) => {
   const dialogOpen = $("file-dialog").open;
   const target = event.target;
@@ -1902,6 +1963,11 @@ document.addEventListener("keydown", (event) => {
   if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
   const key = event.key.toLowerCase();
   if (dialogOpen) {
+    if (key === "r") {
+      event.preventDefault();
+      $("detail-reviewed").click();
+      return;
+    }
     if (["j", "arrowdown", "arrowright"].includes(key)) {
       event.preventDefault();
       navigateFile(1);
@@ -1917,6 +1983,7 @@ document.addEventListener("keydown", (event) => {
 
 });
 $("clear-filters").addEventListener("click", () => {
+  $("triage-unreviewed").checked = false;
   $("search").value = "";
   $("findings-only").checked = false;
   $("rule-filter").value = "all";

@@ -405,6 +405,11 @@ yield { stage: "analyzing" }
             </div>
           </div>
           <div class="file-toolbar">
+            <div class="triage-toolbar" aria-label="İnceleme ilerlemesi">
+              <strong>Dosya inceleme</strong>
+              <span id="triage-progress" role="status" aria-live="polite"></span>
+              <label class="filter-toggle"><input id="triage-unreviewed" type="checkbox"> İncelenenleri gizle</label>
+            </div>
             <label class="filter-toggle"
               ><input id="findings-only" type="checkbox" /> Yalnızca bulgulu
               dosyalar</label
@@ -424,6 +429,7 @@ yield { stage: "analyzing" }
               <select id="file-sort">
                 <option value="original">Rapor sırası</option>
                 <option value="findings">Bulgu sayısı</option>
+                <option value="triage">Bulgu önceliği</option>
                 <option value="complexity">En yüksek karmaşıklık</option>
 
                 <option value="loc">Kod satırı (LOC)</option>
@@ -637,6 +643,10 @@ yield { stage: "analyzing" }
 
       </div>
       <h2 id="detail-path"></h2>
+      <div class="triage-detail-actions">
+        <button id="detail-reviewed" class="secondary" type="button" aria-pressed="false">İncelendi olarak işaretle</button>
+      </div>
+      <h3>Dosya metrikleri</h3>
       <div id="detail-metrics" class="detail-metrics-grid" aria-label="Dosya metrikleri"></div>
       <p id="detail-risk-note" class="hint"></p>
       <h3>Bakım önerileri</h3>
