@@ -1523,7 +1523,13 @@ function openFile(file, index = visibleFiles.indexOf(file)) {
     const evidence = document.createElement("p");
     evidence.className = "finding-evidence";
     evidence.textContent = finding.reason;
-    box.append(head, suggestion, evidence);
+    const spec = ruleMetricSpec[finding.rule];
+    const metric = document.createElement("span");
+    metric.className = "metric-chip";
+    metric.textContent = spec && Number.isFinite(m[spec.key])
+      ? `${spec.label} · ${formatMetricValue(m[spec.key], spec.decimals)}`
+      : "İlgili metrik hesaplanamadı";
+    box.append(head, metric, evidence, suggestion);
     $("detail-findings").append(box);
   }
   if (!file.result.maintainability_findings.length) {
