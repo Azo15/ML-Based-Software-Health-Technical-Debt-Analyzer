@@ -1265,6 +1265,14 @@ function toggleReviewed(path) {
   renderFiles();
   return reviewed.has(path);
 }
+function triagePriority(file) {
+  const findings = file.result?.maintainability_findings || [];
+  const order = ["complex_function", "large_file", "dense_expressions"];
+  return Math.min(order.length, ...findings.map((finding) => {
+    const index = order.indexOf(finding.rule);
+    return index < 0 ? order.length : index;
+  }));
+}
 function renderFiles() {
   const query = $("search").value.trim().toLocaleLowerCase("tr-TR");
   const findingsOnly = $("findings-only").checked;
@@ -1290,6 +1298,11 @@ function renderFiles() {
   if (sort !== "original")
     selected.sort((a, b) => {
       const byName = a.path.localeCompare(b.path, "tr");
+      if (sort === "triage") {
+        return triagePriority(a) - triagePriority(b) ||
+          b.result.maintainability_findings.length - a.result.maintainability_findings.length ||
+          b.metrics.cyclomatic_complexity_max - a.metrics.cyclomatic_complexity_max || byName;
+      }
       if (sort === "findings")
         return (
           b.result.maintainability_findings.length -
