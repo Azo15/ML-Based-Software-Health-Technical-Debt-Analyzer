@@ -1263,6 +1263,7 @@ function toggleReviewed(path) {
   if (reviewed.has(path)) reviewed.delete(path);
   else reviewed.add(path);
   renderFiles();
+  activeFileIndex = visibleFiles.findIndex((file) => file.path === path);
   return reviewed.has(path);
 }
 function triagePriority(file) {
