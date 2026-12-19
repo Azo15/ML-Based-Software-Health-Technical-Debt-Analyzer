@@ -1379,6 +1379,12 @@ function renderFiles() {
     button.textContent = file.path;
     button.addEventListener("click", () => openFile(file));
     pathCell.append(button);
+    if (reviewedFiles().has(file.path)) {
+      const status = document.createElement("span");
+      status.className = "triage-reviewed-badge";
+      status.textContent = "İncelendi";
+      pathCell.append(status);
+    }
 
     const typeCell = document.createElement("td");
     typeCell.dataset.label = "Bulgu türü";
@@ -1535,6 +1541,7 @@ $("detail-reviewed").addEventListener("click", () => {
   const file = files.find((item) => item.path === path);
   if (!file) return;
   const reviewed = toggleReviewed(path);
+  activeFileIndex = visibleFiles.indexOf(file);
   $("detail-reviewed").setAttribute("aria-pressed", String(reviewed));
   $("detail-reviewed").textContent = reviewed ? "İncelendi · İşareti kaldır" : "İncelendi olarak işaretle";
   syncFileDialogNavigation();
@@ -1939,6 +1946,7 @@ $("search").addEventListener("input", renderFiles);
 $("findings-only").addEventListener("change", renderFiles);
 $("rule-filter").addEventListener("change", renderFiles);
 $("file-sort").addEventListener("change", renderFiles);
+$("triage-unreviewed").addEventListener("change", renderFiles);
 document.addEventListener("keydown", (event) => {
   const dialogOpen = $("file-dialog").open;
   const target = event.target;
@@ -1948,6 +1956,11 @@ document.addEventListener("keydown", (event) => {
   if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
   const key = event.key.toLowerCase();
   if (dialogOpen) {
+    if (key === "r") {
+      event.preventDefault();
+      $("detail-reviewed").click();
+      return;
+    }
     if (["j", "arrowdown", "arrowright"].includes(key)) {
       event.preventDefault();
       navigateFile(1);
@@ -1963,6 +1976,7 @@ document.addEventListener("keydown", (event) => {
 
 });
 $("clear-filters").addEventListener("click", () => {
+  $("triage-unreviewed").checked = false;
   $("search").value = "";
   $("findings-only").checked = false;
   $("rule-filter").value = "all";
