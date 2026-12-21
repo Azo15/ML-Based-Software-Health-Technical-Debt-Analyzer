@@ -1,0 +1,18 @@
+/* Shared visual values for CodeScope workspace surfaces. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 9px;
+  --radius-panel: 16px;
+  --surface-panel: #10251b;
+  --surface-raised: #173326;
+  --text-primary: #e7f5ed;
+  --text-secondary: #a5bfb1;
+  --motion-fast: 150ms;
+  --motion-section: 420ms;
+  --motion-ease: cubic-bezier(.2,.8,.2,1);
+}
