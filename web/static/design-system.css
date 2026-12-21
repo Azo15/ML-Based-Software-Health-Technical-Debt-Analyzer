@@ -16,3 +16,27 @@
   --motion-section: 420ms;
   --motion-ease: cubic-bezier(.2,.8,.2,1);
 }
+.card, .signal-art, .compare-date-card, .diff-item {
+  border-radius: var(--radius-panel);
+}
+.card {
+  border-color: var(--line);
+}
+button, input, select {
+  border-radius: var(--radius-control);
+}
+.eyebrow {
+  letter-spacing: .13em;
+  font-weight: 700;
+}
+.section-heading h2, .results-heading h2 {
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.hint, .muted, .section-heading p {
+  color: var(--text-secondary);
+}
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
