@@ -1,0 +1,93 @@
+/* Shared visual values for CodeScope workspace surfaces. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 9px;
+  --radius-panel: 16px;
+  --surface-panel: #10251b;
+  --surface-raised: #173326;
+  --text-primary: #e7f5ed;
+  --text-secondary: #a5bfb1;
+  --motion-fast: 150ms;
+  --motion-section: 420ms;
+  --motion-ease: cubic-bezier(.2,.8,.2,1);
+}
+.card, .signal-art, .compare-date-card, .diff-item {
+  border-radius: var(--radius-panel);
+}
+.card {
+  border-color: var(--line);
+}
+button, input, select {
+  border-radius: var(--radius-control);
+}
+.eyebrow {
+  letter-spacing: .13em;
+  font-weight: 700;
+}
+.section-heading h2, .results-heading h2 {
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.hint, .muted, .section-heading p {
+  color: var(--text-secondary);
+}
+:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+.intro {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.intro h1 {
+  letter-spacing: -.065em;
+  line-height: 1.04;
+}
+.scan-card {
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 1px #baffd51a, 0 20px 60px #0003;
+}
+#results .stat, .compare-stats .stat {
+  position: relative;
+  overflow: hidden;
+  border-top: 2px solid #75e6ac72;
+  background: linear-gradient(155deg, var(--surface-raised), var(--surface-panel));
+}
+#results .stat strong, .compare-stats .stat strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+}
+#files-section, .compare-section {
+  background: linear-gradient(145deg, var(--surface-panel), #0b1c13);
+  border: 1px solid var(--line-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root.section-motion-ready:not(.motion-paused) .compare-section,
+  :root.section-motion-ready:not(.motion-paused) #files-section {
+    transition: border-color var(--motion-section) var(--motion-ease),
+      box-shadow var(--motion-section) var(--motion-ease);
+  }
+  :root.section-motion-ready:not(.motion-paused) .is-reading.compare-section,
+  :root.section-motion-ready:not(.motion-paused) #files-section.is-reading {
+    border-color: #75e6ac65;
+    box-shadow: inset 3px 0 #75e6ac, 0 16px 45px #0003;
+  }
+  .compare-nav a, .file-button, .map-folder-focus {
+    transition: color var(--motion-fast) ease, border-color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease;
+  }
+}
+@media (max-width: 700px) {
+  .scan-card { border-radius: var(--radius-panel); }
+  #results .stat, .compare-stats .stat { border-radius: var(--radius-control); }
+  .section-heading h2, .results-heading h2 { letter-spacing: -.025em; }
+}
+@media print {
+  .is-reading { box-shadow: none !important; }
+}
