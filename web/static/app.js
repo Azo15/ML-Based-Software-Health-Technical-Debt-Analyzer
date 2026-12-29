@@ -1198,6 +1198,7 @@ function renderReport(report, job) {
   text("evaluation", report.model_evaluation || "Değerlendirme bulunmuyor.");
   renderFiles();
   refreshScrollFlowNav();
+  document.dispatchEvent(new CustomEvent("codescope:report", { detail: { report, job } }));
 }
 function matchesSearch(file, query) {
   if (!query) return true;
