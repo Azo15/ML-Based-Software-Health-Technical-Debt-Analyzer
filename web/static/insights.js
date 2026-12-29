@@ -108,3 +108,50 @@ function renderInsightChart(report) {
   draw();
 }
 document.addEventListener("codescope:report", (event) => renderInsightChart(event.detail.report));
+
+let insightReport = null;
+let insightReportId = "";
+let worklist = new Set();
+function loadWorklist(job) {
+  insightReportId = String(job?.id || "");
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("codescope-worklist:" + insightReportId) || "[]");
+    worklist = new Set(Array.isArray(saved) ? saved.filter((path) => typeof path === "string") : []);
+  } catch { worklist = new Set(); }
+}
+function saveWorklist() {
+  try { sessionStorage.setItem("codescope-worklist:" + insightReportId, JSON.stringify([...worklist])); }
+  catch { /* The in-memory list remains available when storage is disabled. */ }
+}
+function toggleWorkItem(path) {
+  if (worklist.has(path)) worklist.delete(path);
+  else worklist.add(path);
+  saveWorklist();
+  renderWorklist();
+  renderRoadmap(insightReport);
+}
+function renderWorklist() {
+  const root = document.getElementById("worklist-items");
+  root.replaceChildren();
+  const selected = insightFiles(insightReport).filter((file) => worklist.has(file.path));
+  document.getElementById("worklist-status").textContent = selected.length + " dosya seçildi";
+  for (const file of selected) {
+    const row = insightElement("div", "worklist-row");
+    const open = insightElement("button", "secondary", file.path);
+    open.type = "button";
+    open.addEventListener("click", () => openFile(file));
+    const remove = insightElement("button", "clear-filters", "Kaldır");
+    remove.type = "button";
+    remove.setAttribute("aria-label", file.path + " dosyasını listeden kaldır");
+    remove.addEventListener("click", () => toggleWorkItem(file.path));
+    row.append(open, remove);
+    root.append(row);
+  }
+  if (!selected.length) root.append(insightElement("p", "empty-message", "Henüz dosya seçilmedi. Yol haritasından dosya ekleyebilirsin."));
+}
+document.addEventListener("codescope:report", (event) => {
+  insightReport = event.detail.report;
+  loadWorklist(event.detail.job);
+  renderRoadmap(insightReport);
+  renderWorklist();
+});
