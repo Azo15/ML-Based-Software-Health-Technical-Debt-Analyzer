@@ -41,3 +41,27 @@ document.addEventListener("codescope:report", (event) => {
   document.getElementById("insights-workspace").hidden = false;
   renderInsightSummary(event.detail.report);
 });
+
+function roadmapGroups(report) {
+  const groups = new Map(Object.keys(insightRules).map((rule) => [rule, []]));
+  for (const file of insightFiles(report)) {
+    const rules = new Set(insightFindings(file).map((finding) => finding.rule));
+    for (const rule of rules) if (groups.has(rule)) groups.get(rule).push(file);
+  }
+  return groups;
+}
+function renderRoadmap(report) {
+  const root = document.getElementById("insights-roadmap-list");
+  root.replaceChildren();
+  for (const [rule, list] of roadmapGroups(report)) {
+    if (!list.length) continue;
+    const group = insightElement("article", "roadmap-group");
+    const title = insightElement("h4", "", insightRules[rule]);
+    const detail = insightElement("p", "hint", ruleMeta[rule]?.suggestion || "");
+    const count = insightElement("span", "metric-chip", list.length + " dosya");
+    group.append(title, count, detail);
+    root.append(group);
+  }
+  if (!root.children.length) root.append(insightElement("p", "empty-message", "Mevcut kurallara göre bakım bulgusu yok."));
+}
+document.addEventListener("codescope:report", (event) => renderRoadmap(event.detail.report));
