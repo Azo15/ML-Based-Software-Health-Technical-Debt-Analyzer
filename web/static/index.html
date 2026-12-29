@@ -8,9 +8,11 @@
     <link rel="stylesheet" href="/assets/atmosphere.css" />
     <link rel="stylesheet" href="/assets/scroll-story.css" />
     <link rel="stylesheet" href="/assets/design-system.css" />
+    <link rel="stylesheet" href="/assets/insights.css" />
     <script src="/assets/app.js" defer></script>
     <script src="/assets/atmosphere.js" defer></script>
     <script src="/assets/section-motion.js" defer></script>
+    <script src="/assets/insights.js" defer></script>
   </head>
   <body>
     <div class="code-atmosphere" aria-hidden="true">
@@ -370,6 +372,25 @@ yield { stage: "analyzing" }
           </div>
         </div>
         <div id="model-notice" class="notice"></div>
+        <section id="insights-workspace" class="card insights-workspace" hidden aria-labelledby="insights-title">
+          <div class="section-heading">
+            <div><div class="eyebrow">ANALİZ / İÇGÖRÜLER</div><h2 id="insights-title">İçgörü merkezi</h2>
+              <p>Rapor ölçümlerini keşfet ve bakım çalışmalarını planla.</p></div>
+          </div>
+          <div id="insights-summary" class="insights-summary"></div>
+          <div id="insights-charts" class="insights-charts"></div>
+          <section aria-labelledby="roadmap-title" class="insights-roadmap">
+            <h3 id="roadmap-title">İyileştirme yol haritası</h3>
+            <p class="hint">Mevcut bakım kurallarına göre gruplanan dosyalar.</p>
+            <div id="insights-roadmap-list"></div>
+          </section>
+          <section aria-labelledby="worklist-title" class="insights-worklist">
+            <h3 id="worklist-title">Çalışma listesi</h3>
+            <p class="hint">Dosyaları seçerek bu oturum için çalışma listeni oluştur.</p>
+            <p id="worklist-status" role="status" aria-live="polite"></p>
+            <div id="worklist-items"></div>
+          </section>
+        </section>
         <section id="files-section" class="card files-card" data-scroll-reveal>
 
           <div class="section-heading">

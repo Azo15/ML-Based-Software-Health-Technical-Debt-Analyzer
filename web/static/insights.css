@@ -1,0 +1,5 @@
+.insights-workspace { margin-block: 24px; }
+.insights-workspace[hidden] { display: none; }
+.insights-summary, .insights-charts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.insights-charts { margin-top: 20px; }
+.insights-workspace section { margin-top: 24px; }
