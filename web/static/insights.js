@@ -60,6 +60,15 @@ function renderRoadmap(report) {
     const detail = insightElement("p", "hint", ruleMeta[rule]?.suggestion || "");
     const count = insightElement("span", "metric-chip", list.length + " dosya");
     group.append(title, count, detail);
+    const actions = insightElement("div", "roadmap-actions");
+    for (const file of list) {
+      const button = insightElement("button", "clear-filters", worklist.has(file.path) ? "− " + file.path : "+ " + file.path);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(worklist.has(file.path)));
+      button.addEventListener("click", () => toggleWorkItem(file.path));
+      actions.append(button);
+    }
+    group.append(actions);
     root.append(group);
   }
   if (!root.children.length) root.append(insightElement("p", "empty-message", "Mevcut kurallara göre bakım bulgusu yok."));

@@ -3,3 +3,39 @@
 .insights-summary, .insights-charts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .insights-charts { margin-top: 20px; }
 .insights-workspace section { margin-top: 24px; }
+
+.insight-stat, .insight-chart, .roadmap-group {
+  background: linear-gradient(145deg, #173326, #10251b);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+.insight-stat { display: grid; gap: 6px; }
+.insight-stat span, .insight-bar-label { color: var(--text-secondary); }
+.insight-stat strong { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.insight-chart { grid-column: 1 / -1; }
+.insight-bars, #insights-roadmap-list, #worklist-items { display: grid; gap: 10px; margin-top: 12px; }
+.insight-bar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
+  text-align: left; background: transparent; border: 1px solid var(--line);
+  padding: 10px 12px; cursor: pointer;
+}
+.insight-bar-label, .worklist-row button { overflow-wrap: anywhere; }
+.insight-bar progress { grid-column: 1 / -1; width: 100%; height: 8px; accent-color: #75e6ac; }
+.roadmap-group h4 { display: inline; margin-right: 10px; }
+.roadmap-actions, .worklist-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.roadmap-actions button[aria-pressed="true"] { border-color: #75e6ac; color: #75e6ac; }
+.insights-worklist { border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 600px) {
+  .insights-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .insight-stat, .insight-chart, .roadmap-group { padding: 12px; }
+  .roadmap-actions, .worklist-row { align-items: stretch; flex-direction: column; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-paused) .insight-bar { transition: border-color 150ms ease, background-color 150ms ease; }
+  :root:not(.motion-paused) .insight-bar:hover { border-color: #75e6ac; background-color: #173326; }
+}
+@media print {
+  .roadmap-actions, .worklist-row button { color: #111; }
+  .insight-stat, .insight-chart, .roadmap-group { break-inside: avoid; }
+}
