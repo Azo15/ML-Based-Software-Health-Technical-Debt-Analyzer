@@ -65,3 +65,46 @@ function renderRoadmap(report) {
   if (!root.children.length) root.append(insightElement("p", "empty-message", "Mevcut kurallara göre bakım bulgusu yok."));
 }
 document.addEventListener("codescope:report", (event) => renderRoadmap(event.detail.report));
+
+function renderInsightChart(report) {
+  const root = document.getElementById("insights-charts");
+  root.replaceChildren();
+  const card = insightElement("section", "insight-chart");
+  card.append(insightElement("h3", "", "Dosya metriklerini keşfet"));
+  const label = insightElement("label", "", "Metrik ");
+  const select = document.createElement("select");
+  for (const [key, title] of [["loc", "Kod satırı (LOC)"], ["cyclomatic_complexity_max", "En yüksek karmaşıklık"]]) {
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = title;
+    select.append(option);
+  }
+  label.append(select);
+  const bars = insightElement("div", "insight-bars");
+  function draw() {
+    bars.replaceChildren();
+    const key = select.value;
+    const list = insightFiles(report).filter((file) => Number.isFinite(file.metrics?.[key]))
+      .slice().sort((a, b) => b.metrics[key] - a.metrics[key]).slice(0, 8);
+    const max = Math.max(1, ...list.map((file) => file.metrics[key]));
+    for (const file of list) {
+      const row = insightElement("button", "insight-bar");
+      row.type = "button";
+      row.append(insightElement("span", "insight-bar-label", file.path),
+        insightElement("strong", "", file.metrics[key]));
+      const meter = document.createElement("progress");
+      meter.max = max;
+      meter.value = Math.max(0, file.metrics[key]);
+      meter.setAttribute("aria-label", file.path);
+      row.append(meter);
+      row.addEventListener("click", () => openFile(file));
+      bars.append(row);
+    }
+    if (!list.length) bars.append(insightElement("p", "hint", "Bu metrik için ölçüm yok."));
+  }
+  select.addEventListener("change", draw);
+  card.append(label, bars);
+  root.append(card);
+  draw();
+}
+document.addEventListener("codescope:report", (event) => renderInsightChart(event.detail.report));
