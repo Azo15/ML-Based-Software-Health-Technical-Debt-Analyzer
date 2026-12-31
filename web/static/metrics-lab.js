@@ -62,3 +62,37 @@ function labScatter(files) {
   figure.append(plot, labElement("p", "hint", "Yatay: LOC · Dikey: karmaşıklık · Üst sınırlar " + maxX + " / " + maxY), caption);
   return figure;
 }
+
+function labCompare() {
+  const section = labElement("section", "lab-compare");
+  section.append(labElement("h3", "", "Dosyaları karşılaştır"));
+  const controls = labElement("div", "lab-selectors");
+  const output = labElement("div", "lab-comparison");
+  function draw() {
+    output.replaceChildren();
+    for (let i = 0; i < 2; i++) {
+      const file = labState.files.find((item) => item.path === labState.selected[i]);
+      const card = labElement("article", "lab-file-card");
+      card.append(labElement("h4", "", file?.path || "Dosya " + (i + 1)));
+      if (file) {
+        const findings = labFindings(file);
+        card.append(labElement("p", "hint", findings.length + " bakım bulgusu"));
+        for (const finding of findings) card.append(labElement("p", "", ruleLabel(finding.rule)));
+      } else card.append(labElement("p", "hint", "Karşılaştırmak için dosya seç."));
+      output.append(card);
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    const label = labElement("label", "", "Dosya " + (i + 1));
+    const select = document.createElement("select");
+    select.append(new Option("Dosya seç", ""));
+    for (const file of labState.files) select.append(new Option(file.path, file.path));
+    select.value = labState.selected[i];
+    select.addEventListener("change", () => { labState.selected[i] = select.value; draw(); });
+    label.append(select);
+    controls.append(label);
+  }
+  section.append(controls, output);
+  draw();
+  return section;
+}
