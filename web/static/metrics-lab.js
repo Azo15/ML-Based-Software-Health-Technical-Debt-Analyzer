@@ -29,7 +29,46 @@ document.addEventListener("codescope:report", (event) => {
 });
 function renderMetricsLab() {
   const root = document.getElementById("lab-content");
-  root.replaceChildren(labElement("p", "hint", "Her nokta bir dosyayı temsil eder."));
+  const controls = labElement("div", "lab-filters");
+  const plot = labElement("div", "lab-plot-container");
+  const status = labElement("p", "hint");
+  status.setAttribute("role", "status");
+  function draw() {
+    const selected = labState.files.filter((file) =>
+      file.path.toLocaleLowerCase("tr-TR").includes(labState.query) &&
+      (labState.folder === "all" || file.path.startsWith(labState.folder + "/")) &&
+      (labState.rule === "all" || labFindings(file).some((finding) => finding.rule === labState.rule)) &&
+      (labState.min === "" || (labMetric(file, "cyclomatic_complexity_max") ?? -1) >= Number(labState.min)));
+    status.textContent = selected.length + " / " + labState.files.length + " dosya";
+    plot.replaceChildren(labScatter(selected));
+  }
+  function selectFilter(labelText, key, options) {
+    const label = labElement("label", "", labelText);
+    const select = document.createElement("select");
+    for (const [value, label] of options) select.append(new Option(label, value));
+    select.value = labState[key];
+    select.addEventListener("change", () => { labState[key] = select.value; draw(); });
+    label.append(select);
+    controls.append(label);
+  }
+  const searchLabel = labElement("label", "", "Dosya ara");
+  const search = document.createElement("input");
+  search.type = "search";
+  search.addEventListener("input", () => { labState.query = search.value.trim().toLocaleLowerCase("tr-TR"); draw(); });
+  searchLabel.append(search);
+  controls.append(searchLabel);
+  const folders = [...new Set(labState.files.map((file) => file.path.split("/").slice(0, -1).join("/")).filter(Boolean))].sort();
+  selectFilter("Klasör", "folder", [["all", "Tümü"], ...folders.map((folder) => [folder, folder])]);
+  selectFilter("Bulgu", "rule", [["all", "Tümü"], ...Object.entries(ruleMeta).map(([key, value]) => [key, value.label])]);
+  const minLabel = labElement("label", "", "En az karmaşıklık");
+  const min = document.createElement("input");
+  min.type = "number";
+  min.min = "0";
+  min.addEventListener("input", () => { labState.min = min.value; draw(); });
+  minLabel.append(min);
+  controls.append(minLabel);
+  root.replaceChildren(controls, status, plot, labCompare());
+  draw();
 }
 
 function labScatter(files) {
