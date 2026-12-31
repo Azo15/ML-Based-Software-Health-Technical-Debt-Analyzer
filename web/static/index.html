@@ -9,10 +9,12 @@
     <link rel="stylesheet" href="/assets/scroll-story.css" />
     <link rel="stylesheet" href="/assets/design-system.css" />
     <link rel="stylesheet" href="/assets/insights.css" />
+    <link rel="stylesheet" href="/assets/metrics-lab.css" />
     <script src="/assets/app.js" defer></script>
     <script src="/assets/atmosphere.js" defer></script>
     <script src="/assets/section-motion.js" defer></script>
     <script src="/assets/insights.js" defer></script>
+    <script src="/assets/metrics-lab.js" defer></script>
   </head>
   <body>
     <div class="code-atmosphere" aria-hidden="true">
@@ -372,6 +374,16 @@ yield { stage: "analyzing" }
           </div>
         </div>
         <div id="model-notice" class="notice"></div>
+        <section id="metrics-lab" class="card metrics-lab" hidden aria-labelledby="metrics-lab-title">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">ANALİZ / METRİKLER</div>
+              <h2 id="metrics-lab-title">Metrik laboratuvarı</h2>
+              <p>Dosya ölçümlerinin dağılımını keşfet ve iki dosyayı karşılaştır.</p>
+            </div>
+          </div>
+          <div id="lab-content"></div>
+        </section>
         <section id="insights-workspace" class="card insights-workspace" hidden aria-labelledby="insights-title">
           <div class="section-heading">
             <div><div class="eyebrow">ANALİZ / İÇGÖRÜLER</div><h2 id="insights-title">İçgörü merkezi</h2>

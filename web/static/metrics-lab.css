@@ -1,0 +1,3 @@
+.metrics-lab { margin-block: 24px; }
+.metrics-lab[hidden] { display: none; }
+#lab-content { display: grid; gap: 20px; }
