@@ -1,3 +1,26 @@
 .metrics-lab { margin-block: 24px; }
 .metrics-lab[hidden] { display: none; }
 #lab-content { display: grid; gap: 20px; }
+.lab-filters, .lab-selectors { display: flex; flex-wrap: wrap; gap: 12px; }
+.lab-filters label, .lab-selectors label { display: grid; gap: 6px; min-width: 0; }
+.lab-plot { margin: 0; }
+.lab-plot figcaption, .lab-compare h3 { font-weight: 700; margin-bottom: 12px; }
+.lab-plot-area {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: repeating-linear-gradient(0deg, transparent 0 25%, #75e6ac16 25% 25.5%);
+}
+.lab-plot-area svg { display: block; width: 100%; max-height: 360px; }
+.lab-point { fill: #75e6ac; fill-opacity: .65; stroke: #10251b; cursor: pointer; }
+.lab-point:hover, .lab-point:focus { fill: #fff; fill-opacity: 1; stroke: #75e6ac; stroke-width: 3; outline: none; }
+.lab-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.lab-file-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-wrap: anywhere; }
+.lab-metric-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-block: 12px; }
+.lab-metric-row progress { grid-column: 1 / -1; width: 100%; accent-color: #75e6ac; }
+@media (max-width: 650px) {
+  .lab-comparison { grid-template-columns: 1fr; }
+  .lab-filters, .lab-selectors { display: grid; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-paused) .lab-point { transition: fill 150ms ease, fill-opacity 150ms ease; }
+}
