@@ -81,22 +81,34 @@ function labScatter(files) {
     figure.append(labElement("p", "hint", "Grafik için yeterli metrik yok."));
     return figure;
   }
-  const maxX = Math.max(1, ...points.map((point) => point.x));
-  const maxY = Math.max(1, ...points.map((point) => point.y));
+  const maxX = points.reduce((max, point) => Math.max(max, point.x), 1);
+  const maxY = points.reduce((max, point) => Math.max(max, point.y), 1);
   const plot = labElement("div", "lab-plot-area");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 600 260");
+  svg.setAttribute("aria-label", "Dosya metrik dağılımı");
+  plot.append(svg);
   const caption = labElement("p", "lab-point-caption hint", "Bir noktayı seçerek dosyayı aç.");
   for (const { file, x, y } of points) {
-    const point = labElement("button", "lab-point");
-    point.type = "button";
-    point.style.left = (2 + 96 * x / maxX) + "%";
-    point.style.bottom = (2 + 96 * y / maxY) + "%";
+    const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    point.setAttribute("class", "lab-point");
+    point.setAttribute("role", "button");
+    point.setAttribute("tabindex", "0");
+    point.setAttribute("cx", String(12 + 576 * x / maxX));
+    point.setAttribute("cy", String(248 - 236 * y / maxY));
+    point.setAttribute("r", "5");
     point.setAttribute("aria-label", file.path + ": LOC " + x + ", karmaşıklık " + y);
-    point.title = point.getAttribute("aria-label");
-    const describe = () => { caption.textContent = point.title; };
+    const describe = () => { caption.textContent = point.getAttribute("aria-label"); };
     point.addEventListener("focus", describe);
     point.addEventListener("mouseenter", describe);
     point.addEventListener("click", () => openFile(file));
-    plot.append(point);
+    point.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openFile(file);
+      }
+    });
+    svg.append(point);
   }
   figure.append(plot, labElement("p", "hint", "Yatay: LOC · Dikey: karmaşıklık · Üst sınırlar " + maxX + " / " + maxY), caption);
   return figure;
@@ -116,6 +128,20 @@ function labCompare() {
       if (file) {
         const findings = labFindings(file);
         card.append(labElement("p", "hint", findings.length + " bakım bulgusu"));
+        for (const [key, label] of [["loc", "Kod satırı"], ["cyclomatic_complexity_max", "Maks. karmaşıklık"], ["halstead_difficulty", "Halstead zorluğu"]]) {
+          const row = labElement("div", "lab-metric-row");
+          const value = labMetric(file, key);
+          row.append(labElement("span", "", label), labElement("strong", "", value ?? "—"));
+          const values = labState.selected.map((path) => labMetric(labState.files.find((item) => item.path === path), key)).filter((n) => n !== null);
+          if (value !== null) {
+            const bar = document.createElement("progress");
+            bar.max = Math.max(1, ...values);
+            bar.value = value;
+            bar.setAttribute("aria-label", label);
+            row.append(bar);
+          }
+          card.append(row);
+        }
         for (const finding of findings) card.append(labElement("p", "", ruleLabel(finding.rule)));
       } else card.append(labElement("p", "hint", "Karşılaştırmak için dosya seç."));
       output.append(card);
